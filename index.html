@@ -1,6 +1,14 @@
 <!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Skybluff · Spillerkort</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4efdf;color:#24392f;font:16px/1.5 Georgia,serif}header{background:#18392f;color:#fff4d8;border-bottom:3px solid #ba9253}nav,main{max-width:1180px;margin:auto;padding:18px 4%;display:flex;align-items:center;gap:16px}nav{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.15}small,button,label,summary{font: bold 13px system-ui}small{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#86502b}header small{color:#e2c283}button,input{padding:10px 14px;border:1px solid #ae9260;border-radius:6px;color:inherit;background:transparent}button,summary{cursor:pointer}button:hover{background:#cfaa6338}main{align-items:stretch;display:grid;grid-template-columns:1.85fr 1fr;padding-top:26px;gap:24px}article,aside,dialog{border:1px solid #c9b894;border-radius:12px;background:#fffbef;box-shadow:0 5px 16px #4229090d}article{background:radial-gradient(#fff5d8,#ead7af);padding:12px;display:grid;align-content:center}aside,dialog{padding:24px}dialog{width:min(90%,370px);color:inherit}dialog::backdrop{background:#10231fba}input{width:100%;margin:12px 0;font-size:18px}svg{display:block;width:100%}svg text{text-anchor:middle;fill:#302a1f;font-weight:bold;font-size:16px}g[role]{cursor:pointer;outline:none}g[role]:hover polygon,g[role]:focus-visible polygon{stroke:#945224;stroke-width:4;filter:brightness(1.09)}.active polygon{stroke:#902f24;stroke-width:4;fill:#f4cb7a}main{align-items:start;grid-template-columns:1.75fr 1fr}aside{min-width:0}article{position:sticky;top:10px}h2{font-size:28px;line-height:1.2;margin:10px 0}
+*{box-sizing:border-box}body{margin:0;background:#f4efdf;color:#24392f;font:16px/1.5 Georgia,serif}header{background:#18392f;color:#fff4d8;border-bottom:3px solid #ba9253}nav,main{max-width:1180px;margin:auto;padding:18px 4%;display:flex;align-items:center;gap:16px}nav{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.15}small,button,label,summary{font: bold 13px system-ui}small{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#86502b}header small{color:#e2c283}button,input{padding:10px 14px;border:1px solid #ae9260;border-radius:6px;color:inherit;background:transparent}button,summary{cursor:pointer}button:hover{background:#cfaa6338}main{align-items:stretch;display:grid;grid-template-columns:1.85fr 1fr;padding-top:26px;gap:24px}article,aside,dialog{border:1px solid #c9b894;border-radius:12px;background:#fffbef;box-shadow:0 5px 16px #4229090d}article{background:radial-gradient(#fff5d8,#ead7af);padding:12px;display:grid;align-content:center}aside,dialog{padding:24px}dialog{width:min(90%,370px);color:inherit}dialog::backdrop{background:#10231fba}input{width:100%;margin:12px 0;font-size:18px}svg{display:block;width:100%}svg text{text-anchor:middle;fill:#302a1f;font-weight:bold;font-size:16px}g[role]{cursor:pointer;outline:none}g[role]:hover polygon,g[role]:focus-visible polygon{stroke:#945224;stroke-width:4;filter:brightness(1.09)}.active polygon{stroke:#902f24;stroke-width:4}
+#tiles .unknown polygon{fill:#e2dac7}
+#tiles .rumor polygon{fill:#f4d28c}
+#tiles .visited polygon{fill:#bad7e5}
+#tiles .explored polygon{fill:#b6d59c}
+#state.blue,footer b.blue{background:#275d85;color:white}
+footer b.empty{background:#686358;color:white}
+footer b.gold{background:#98551c;color:white}
+footer{row-gap:6px}main{align-items:start;grid-template-columns:1.75fr 1fr}aside{min-width:0}article{position:sticky;top:10px}h2{font-size:28px;line-height:1.2;margin:10px 0}
 p,li{margin:8px 0 14px}ul{padding-left:19px}li::marker{color:#985d29}hr{border:none;border-top:1px solid #d6c6a9;margin:20px 0}
 footer,.help,#saved,summary{font:14px/1.5 system-ui;color:#5a523e}footer{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;padding:6px 0}footer b{display:inline-block;text-align:center;width:22px;border-radius:50%;background:#225444;color:white}footer .gold{background:#98551c}footer .empty{color:#59472a;background:#fff2ce}
 #state{display:inline-block;border-radius:20px;padding:4px 11px;background:#ece5d1;font:600 13px system-ui}#state.done,#edit,#apply{background:#215141;color:white}#state.heard{background:#f9dfac;color:#713808}#edit,#copy{width:100%;margin-top:10px}#saved{margin-top:10px}
@@ -35,7 +43,7 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 <g transform="translate(53 54)" stroke="#594432" fill="#694c30"><circle r="19" fill="none"/><path id="needle" d="M0-31L5 0H-5Z"/><use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/><text y="-36">N</text></g>
 <g id="tiles"></g><g pointer-events="none"><path id="river" d="M170 174Q176 187 189 188T204 201Q205 210 220 213M270 308Q289 310 289 325T310 342Q328 344 327 366T344 380" fill="none" stroke="#477782" stroke-width="8"/><use href="#river" stroke="#8abccc" style="opacity:.45" transform="translate(1 -1)"/><g id="art"></g><rect width="540" height="500" filter="url(#grain)" opacity=".11"/></g>
 
-</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="gold">?</b> Rygter</span><span><b>✓</b> Udforsket</span><span>◐ Besøgt</span><span>⚑ Gruppen</span><span id="questKey" hidden><b style="background:#ffcf55;color:#542b09;border:1px solid #713e12">!</b> Quest · kun DM</span></footer></article>
+</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="gold">?</b> Rygter</span><span><b>✓</b> Udforsket</span><span><b class="blue">◐</b> Besøgt</span><span>⚑ Gruppen</span><span id="questKey" hidden><b style="background:#ffcf55;color:#542b09;border:1px solid #713e12">!</b> Quest · kun DM</span></footer></article>
 <aside id="panel"><button id="back">↑ Til kortet</button><small id="where"></small><h2 id="title"></h2><p id="other" style="overflow-wrap:anywhere"></p><span id="state"></span><p id="description"></p><hr>
 <small>Gruppens noter</small><p id="memo"></p>
 <button id="edit" disabled>Rediger fælles noter</button>
@@ -178,7 +186,7 @@ function draw(){
  const r=record(selected),priv=secret[selected];
  $('where').textContent=selected+' · '+names[fields[selected].type];
  $('title').textContent=label(selected);$('description').textContent=landscapes[ids.indexOf(selected)];
- $('state').textContent=r.status;$('state').className=r.status==='Udforsket'?'done':r.status==='Uudforsket'?'':'heard';
+ $('state').textContent=r.status;$('state').className=r.status==='Udforsket'?'done':r.status==='Uudforsket'?'':r.status==='Besøgt'?'blue':'heard';
  $('memo').textContent=r.note||'Ingen fælles noter endnu.';
  $('party').textContent='Gruppens position · '+position;
  $('move').disabled=!ready||position===selected;$('edit').disabled=!ready;
@@ -194,14 +202,16 @@ function draw(){
  $('art').innerHTML=ids.map(id=>{
  const {x,y,type}=fields[id],row={...record(id),visited:record(id).status==='Udforsket'},t=dark?dmLabel(id):label(id),badge=({'Besøgt':'◐','Udforsket':'✓','Rygter':'?'})[row.status]||'';
   
- $(id).setAttribute('class',id===selected?'active':'');
+ const [stage,ink]=({'Udforsket':['explored','#195636'],'Besøgt':['visited','#275d85'],'Rygter':['rumor','#98551c']})[row.status]||['unknown','#686358'];
+ $(id).setAttribute('class',stage+(id===selected?' active':''));
  $(id).setAttribute('aria-pressed',id===selected);
  const quest=dark&&hasQuest(secret[id]?.note);
  $(id).setAttribute('aria-label',id+' '+t+' · '+row.status+(quest?' · Quest':''));
  return `<g transform="translate(${x} ${y})">${position===id?'<circle cx="-25" cy="-24" r="12" fill="#843821"/><text x="-25" y="-19" style="fill:white">⚑</text>':''}<text y="-27">${id}</text>
- <use href="#${type}" y="10" stroke="#393326" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+ <path d="M0 -52L45 -26V26L0 52L-45 26V-26Z" fill="none" stroke="${ink}" stroke-width="${badge?3:1.2}" stroke-dasharray="${badge?'none':'3 4'}" opacity="${badge?1:0.55}"/>
+ <use opacity="${badge?1:0.55}" href="#${type}" y="10" stroke="#393326" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
  ${quest?'<g transform="translate(-36 4)"><path d="M0 -16 L12 0 L0 16 L-12 0Z" fill="#ffcf55" stroke="#573015" stroke-width="2"/><text y="7" style="fill:#4d2309;font:bold 20px Georgia">!</text></g>':''}
- ${badge?`<circle cx="26" cy="-26" r="11" fill="${row.visited?'#225444':'#98551c'}"/><text x="26" y="-21" style="font: bold 15px system-ui;fill:white">${badge}</text>`:''}
+ <circle cx="26" cy="-26" r="11" stroke="#fff4d8" stroke-width="1.5" fill="${ink}"/><text x="26" y="-21" style="font: bold 15px system-ui;fill:white">${badge||'○'}</text>
  ${t!==names[type]?`<rect x="-45" y="23" width="90" height="17" rx="6" fill="#243f34"/><text y="35" style="font-size:${t.length>14?9:11}px;fill:white">${escapeText(t.length>17?t.slice(0,16)+'…':t)}</text>`:''}</g>`
  }).join('')
 }
