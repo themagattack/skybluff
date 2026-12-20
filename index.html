@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4efdf;color:#24392f;font:16px/1.5 Georgia,serif}header{background:#18392f;color:#fff4d8;border-bottom:3px solid #ba9253}nav,main{max-width:1180px;margin:auto;padding:18px 4%;display:flex;align-items:center;gap:16px}nav{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.15}small,button,label,summary{font: bold 13px system-ui}small{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#86502b}header small{color:#e2c283}button,input{padding:10px 14px;border:1px solid #ae9260;border-radius:6px;color:inherit;background:transparent}button,summary{cursor:pointer}button:hover{background:#cfaa6338}main{align-items:stretch;display:grid;grid-template-columns:1.85fr 1fr;padding-top:26px;gap:24px}article,aside,dialog{border:1px solid #c9b894;border-radius:12px;background:#fffbef;box-shadow:0 5px 16px #4229090d}article{background:radial-gradient(#fff5d8,#ead7af);padding:12px;display:grid;align-content:center}aside,dialog{padding:24px}dialog{width:min(90%,370px);color:inherit}dialog::backdrop{background:#10231fba}input{width:100%;margin:12px 0;font-size:18px}svg{display:block;width:100%}svg text{text-anchor:middle;fill:#302a1f;font-weight:bold;font-size:16px}g[role]{cursor:pointer;outline:none}g[role]:hover polygon,g[role]:focus-visible polygon{stroke:#945224;stroke-width:4;filter:brightness(1.09)}.active polygon{stroke:#902f24;stroke-width:4}
 #tiles .unknown polygon{fill:#e2dac7}
-#tiles .rumor polygon{fill:#f4d28c}
+
 #tiles .visited polygon{fill:#bad7e5}
 #tiles .explored polygon{fill:#b6d59c}
 #state.blue,footer b.blue{background:#275d85;color:white}
@@ -23,6 +23,14 @@ label:has(:checked){background:#e2edda}input[type=checkbox]{width:19px;height:19
 #notice{flex:1;min-width:170px;overflow-wrap:anywhere}#private{background:#f5ded2;padding:14px;border-radius:8px;margin:12px 0}
 #secret,#memo,#title{white-space:pre-wrap;overflow-wrap:anywhere}#problem{color:#8e301b}#session button{background:#fffbef}#party{font:14px system-ui;margin-top:8px}
 body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
+#explore {margin:14px 0}
+#stages {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+#stages button{padding:9px 2px;font:600 12px/1.3 system-ui;overflow-wrap:anywhere}
+#stages b{display:block;font: bold 20px system-ui}
+#stages button[aria-pressed=true]{color:white;background:#625d52;border-color:transparent}
+#stages #partial[aria-pressed=true]{background:#275d85}
+#stages #full[aria-pressed=true]{background:#195636}
+#exploreMsg{font:13px system-ui}
 </style>
 <header><nav><div><small>Greyhawk &nbsp; / &nbsp; Spillerkort</small><h1>Skybluff</h1></div><div id="progress"></div></nav></header>
 <div id="session"><span id="notice">Forbinder til Skybluff …</span><button hidden id="login">Log ind med Google</button><button hidden id="toggle">Vis DM-kort</button><button hidden id="logout">Log ud</button></div><main><article><svg viewBox="0 0 540 500" aria-label="Skybluff med 19 felter">
@@ -43,8 +51,8 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 <g transform="translate(53 54)" stroke="#594432" fill="#694c30"><circle r="19" fill="none"/><path id="needle" d="M0-31L5 0H-5Z"/><use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/><text y="-36">N</text></g>
 <g id="tiles"></g><g pointer-events="none"><path id="river" d="M170 174Q176 187 189 188T204 201Q205 210 220 213M270 308Q289 310 289 325T310 342Q328 344 327 366T344 380" fill="none" stroke="#477782" stroke-width="8"/><use href="#river" stroke="#8abccc" style="opacity:.45" transform="translate(1 -1)"/><g id="art"></g><rect width="540" height="500" filter="url(#grain)" opacity=".11"/></g>
 
-</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="gold">?</b> Rygter</span><span><b>✓</b> Udforsket</span><span><b class="blue">◐</b> Besøgt</span><span>⚑ Gruppen</span><span id="questKey" hidden><b style="background:#ffcf55;color:#542b09;border:1px solid #713e12">!</b> Quest · kun DM</span></footer></article>
-<aside id="panel"><button id="back">↑ Til kortet</button><small id="where"></small><h2 id="title"></h2><p id="other" style="overflow-wrap:anywhere"></p><span id="state"></span><p id="description"></p><hr>
+</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="blue">◐</b> Delvist udforsket</span><span><b>✓</b> Fuldt udforsket</span><span>⚑ Gruppen</span><span id="questKey" hidden><b style="background:#ffcf55;color:#542b09;border:1px solid #713e12">!</b> Quest · kun DM</span></footer></article>
+<aside id="panel"><button id="back">↑ Til kortet</button><small id="where"></small><h2 id="title"></h2><p id="other" style="overflow-wrap:anywhere"></p><span id="state"></span><section id="explore" hidden><small>Udforskning · DM</small><div id="stages" role="group" aria-label="Vælg udforskningsgrad"><button id="empty" aria-label="Uudforsket"><b>○</b>Uudforsket</button><button id="partial" aria-label="Delvist udforsket"><b>◐</b>Delvist<br>udforsket</button><button id="full" aria-label="Fuldt udforsket"><b>✓</b>Fuldt<br>udforsket</button></div><div role="status" id="exploreMsg"></div></section><p id="description"></p><hr>
 <small>Gruppens noter</small><p id="memo"></p>
 <button id="edit" disabled>Rediger fælles noter</button>
 <p id="party"></p><button id="move" disabled>Flyt gruppen hertil</button>
@@ -55,7 +63,7 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 </aside></main>
 <dialog id="rename"><h2>Stednavne</h2><p>Ét navn pr. linje, højst otte navne på 70 tegn hver. Nye og omdøbte navne starter skjult. Første synlige navn står på kortet.</p><textarea id="lines" rows="5" aria-label="Stednavne"></textarea><p id="nameError"></p><button id="setNames">Gem navne</button> <button id="closeNames">Annuller</button></dialog><dialog id="box"><form id="form"><small id="kind"></small><h2 id="heading"></h2>
 <label id="placeLabel" for="place">Gruppens eget navn</label><input id="place" maxlength="70">
-<select aria-label="Udforskning" id="status"><option>Uudforsket</option><option>Rygter</option><option>Besøgt</option><option>Udforsket</option></select>
+
 <textarea id="note" aria-label="Noter" rows="6" maxlength="6000"></textarea><p id="problem" role="alert"></p>
 <button id="apply">Gem</button> <button type="button" id="cancel">Annuller</button></form></dialog>
 <script src="./config.js?v=9cbec865"></script><script type="module">
@@ -97,7 +105,24 @@ const landscapes=[
 
 let shared={},secret={},position='C3',dark=false,ready=false,admin=false,editing,db,F,user,stops=[],session=0;
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const record=id=>shared[id]||{name:'',note:'',status:'Uudforsket'};
+const levels=['Uudforsket','Delvist udforsket','Fuldt udforsket'];
+const stored=['Uudforsket','Besøgt','Udforsket'];
+const controls=['empty','partial','full'];
+const record=id=>({...shared[id],status:levels[Math.max(0,stored.indexOf(shared[id]?.status))]});
+let updating=false;
+controls.forEach((key,i)=>$(key).onclick=async()=>{
+ if(!admin||!ready||!dark||updating||record(selected).status===levels[i])return;
+ const id=selected, ref=F.doc(db,'hex',id);
+ updating=true;draw();$('exploreMsg').textContent='Gemmer …';
+ try{
+ await F.runTransaction(db,async tx=>{
+ const d=(await tx.get(ref)).data()||{name:'',note:'',rev:0};
+ tx.set(ref,{...d,status:stored[i],rev:d.rev+1});
+ });
+ if(selected===id)$('exploreMsg').textContent=id+' · Gemt';
+ }catch{if(selected===id)$('exploreMsg').textContent='Kunne ikke gemme. Tjek din DM-adgang og forbindelse.'}
+ finally{updating=false;draw()}
+});
 let atlas={},shown={},saving=false;
 const official=id=>shown[id]||[];
 const label=id=>official(id)[0]||record(id).name||names[fields[id].type];
@@ -186,7 +211,10 @@ function draw(){
  const r=record(selected),priv=secret[selected];
  $('where').textContent=selected+' · '+names[fields[selected].type];
  $('title').textContent=label(selected);$('description').textContent=landscapes[ids.indexOf(selected)];
- $('state').textContent=r.status;$('state').className=r.status==='Udforsket'?'done':r.status==='Uudforsket'?'':r.status==='Besøgt'?'blue':'heard';
+ $('state').textContent=r.status;$('state').className=r.status===levels[2]?'done':r.status===levels[1]?'blue':'';
+ $('explore').hidden=!dark;
+ controls.forEach((key,i)=>{$(key).setAttribute('aria-pressed',r.status===levels[i]);$(key).disabled=updating||!dark});
+ if(!dark)$('exploreMsg').textContent='';
  $('memo').textContent=r.note||'Ingen fælles noter endnu.';
  $('party').textContent='Gruppens position · '+position;
  $('move').disabled=!ready||position===selected;$('edit').disabled=!ready;
@@ -198,11 +226,11 @@ function draw(){
  $('quest').disabled=!dark||marking;
  if(!dark)$('questInfo').textContent='';
  $('secret').textContent=dark?plainNote(priv?.note)||'Ingen DM-noter endnu.':'';
- $('progress').textContent=ids.filter(id=>record(id).status==='Udforsket').length+' af 19 udforsket';
+ $('progress').textContent=ids.filter(id=>record(id).status===levels[2]).length+' af 19 fuldt udforsket';
  $('art').innerHTML=ids.map(id=>{
- const {x,y,type}=fields[id],row={...record(id),visited:record(id).status==='Udforsket'},t=dark?dmLabel(id):label(id),badge=({'Besøgt':'◐','Udforsket':'✓','Rygter':'?'})[row.status]||'';
+ const {x,y,type}=fields[id],row=record(id),t=dark?dmLabel(id):label(id),badge=['','◐','✓'][levels.indexOf(row.status)];
   
- const [stage,ink]=({'Udforsket':['explored','#195636'],'Besøgt':['visited','#275d85'],'Rygter':['rumor','#98551c']})[row.status]||['unknown','#686358'];
+ const [stage,ink]=[['unknown','#686358'],['visited','#275d85'],['explored','#195636']][levels.indexOf(row.status)];
  $(id).setAttribute('class',stage+(id===selected?' active':''));
  $(id).setAttribute('aria-pressed',id===selected);
  const quest=dark&&hasQuest(secret[id]?.note);
@@ -216,7 +244,7 @@ function draw(){
  }).join('')
 }
 
-function pick(id){$('questInfo').textContent='';$('feedback').textContent='';selected=id;draw();if(matchMedia('(max-width:780px)').matches)$('panel').scrollIntoView()}
+function pick(id){$('exploreMsg').textContent='';$('questInfo').textContent='';$('feedback').textContent='';selected=id;draw();if(matchMedia('(max-width:780px)').matches)$('panel').scrollIntoView()}
 function edit(id,dm=false){
  if(!ready||dm&&!dark)return;
  selected=id;draw();
@@ -225,7 +253,6 @@ function edit(id,dm=false){
  $('placeLabel').textContent=dm?'Privat navn':'Gruppens eget navn';
  $('note').maxLength=editing.quest?5992:6000;
  $('place').value=r.name||'';$('note').value=dm?plainNote(r.note):r.note||'';
- $('status').hidden=dm;$('status').value=r.status||'Uudforsket';
  $('kind').textContent=dm?'Privat · kun for DM':'Fælles · alle spillere kan læse';
  $('heading').textContent=id+' · '+names[fields[id].type];
  $('problem').textContent='';$('box').showModal()
@@ -240,11 +267,12 @@ $('form').onsubmit=async e=>{
  const {id,dm,rev}=editing,ref=F.doc(db,dm?'privateHex':'hex',id);
  const data={name:$('place').value.trim(),note:$('note').value.trim(),rev:rev+1};
  if(dm)data.note=packNote(data.note,editing.quest);
- if(!dm)data.status=$('status').value;
+
  $('apply').disabled=true;
  try{
  await F.runTransaction(db,async tx=>{
  const old=await tx.get(ref);
+ if(!dm)data.status=old.data()?.status||stored[0];
  if((old.data()?.rev||0)!==rev)throw Error('conflict');
  tx.set(ref,data)
  });
