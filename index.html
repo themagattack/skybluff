@@ -15,7 +15,7 @@ footer,.help,#saved,summary{font:14px/1.5 system-ui;color:#5a523e}footer{display
 dialog{width:min(94%,440px);max-height:92dvh;color:inherit}dialog::backdrop{background:#10231f99}
 label{display:flex;gap:10px;align-items:start;cursor:pointer;background:#f5efde;border-radius:7px;padding:11px;margin:6px 0;font:15px/1.4 system-ui}
 label:has(:checked){background:#e2edda}input[type=checkbox]{width:19px;height:19px;flex:none;margin:1px 0;accent-color:#245041}summary{cursor:pointer;font-weight:bold;padding:10px 0}textarea{width:100%;padding:10px;font:16px/1.4 Georgia;border:1px solid #c6b28c;border-radius:6px;background:#fffdf5;resize:vertical;margin:6px 0 12px}#memo{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #bb9356;padding-left:12px}
-#progress{text-align:right;font:14px system-ui}#back{display:none}#panel{scroll-margin:10px}
+#progress{text-align:right;font:14px/1.6 system-ui;text-wrap:balance}#back{display:none}#panel{scroll-margin:10px}
 @media(max-width:780px){main{grid-template-columns:100%;padding:10px;gap:10px}article{position:static;padding:4px}aside{padding:16px}nav{padding:14px}#back{display:block;margin-bottom:12px}footer{font-size:12px;gap:9px}}
 
 [hidden]{display:none!important}input,select{width:100%;margin:6px 0 12px;font:16px Georgia;background:#fffdf5;border-radius:6px;border:1px solid #bba67b;padding:9px}
@@ -108,20 +108,38 @@ const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const levels=['Uudforsket','Delvist udforsket','Fuldt udforsket'];
 const stored=['Uudforsket','Besøgt','Udforsket'];
 const controls=['empty','partial','full'];
-const record=id=>({...shared[id],status:levels[Math.max(0,stored.indexOf(shared[id]?.status))]});
-let updating=false;
+// Pending choices are local until the server confirms the transaction.
+const pending=new Map(),reports=new Map();
+const record=id=>({...shared[id],status:levels[pending.get(id)??Math.max(0,stored.indexOf(shared[id]?.status))]});
+function mergeHex(id,d){
+ if(d && (shared[id]?.rev??-1)<=d.rev){
+  if(shared[id]?.status!==d.status)reports.delete(id);
+  shared[id]=d;
+ }
+}
+function mergeSnapshot(snapshot){
+ for(const doc of snapshot.docs)if(!doc.metadata.hasPendingWrites)mergeHex(doc.id,doc.data());
+}
 controls.forEach((key,i)=>$(key).onclick=async()=>{
- if(!admin||!ready||!dark||updating||record(selected).status===levels[i])return;
- const id=selected, ref=F.doc(db,'hex',id);
- updating=true;draw();$('exploreMsg').textContent='Gemmer …';
+ if(!admin||!ready||!dark||pending.has(selected))return;
+ const id=selected,n=session,ref=F.doc(db,'hex',id);
+ if(record(id).status===levels[i]){reports.set(id,id+' · Allerede '+levels[i].toLowerCase());draw();return}
+ pending.set(id,i);reports.delete(id);draw();
  try{
- await F.runTransaction(db,async tx=>{
+ const saved=await F.runTransaction(db,async tx=>{
  const d=(await tx.get(ref)).data()||{name:'',note:'',rev:0};
- tx.set(ref,{...d,status:stored[i],rev:d.rev+1});
+ const next={...d,status:stored[i],rev:d.rev+1};
+ tx.set(ref,next);
+ return next;
  });
- if(selected===id)$('exploreMsg').textContent=id+' · Gemt';
- }catch{if(selected===id)$('exploreMsg').textContent='Kunne ikke gemme. Tjek din DM-adgang og forbindelse.'}
- finally{updating=false;draw()}
+ if(n!==session)return;
+ mergeHex(id,saved);
+ if(shared[id]?.status===stored[i])reports.set(id,id+' · '+levels[i]+' gemt');
+ }catch(err){
+ if(n===session)reports.set(id,'Ikke gemt. '+(err.code==='permission-denied'?'Kontrollér DM-adgangen.':'Tjek forbindelsen og prøv igen.'));
+ }finally{
+ if(n===session){pending.delete(id);draw()}
+ }
 });
 let atlas={},shown={},saving=false;
 const official=id=>shown[id]||[];
@@ -213,8 +231,8 @@ function draw(){
  $('title').textContent=label(selected);$('description').textContent=landscapes[ids.indexOf(selected)];
  $('state').textContent=r.status;$('state').className=r.status===levels[2]?'done':r.status===levels[1]?'blue':'';
  $('explore').hidden=!dark;
- controls.forEach((key,i)=>{$(key).setAttribute('aria-pressed',r.status===levels[i]);$(key).disabled=updating||!dark});
- if(!dark)$('exploreMsg').textContent='';
+ controls.forEach((key,i)=>{$(key).setAttribute('aria-pressed',r.status===levels[i]);$(key).disabled=pending.has(selected)||!dark});
+ $('exploreMsg').textContent=!dark?'':pending.has(selected)?'Gemmer …':reports.get(selected)||'';
  $('memo').textContent=r.note||'Ingen fælles noter endnu.';
  $('party').textContent='Gruppens position · '+position;
  $('move').disabled=!ready||position===selected;$('edit').disabled=!ready;
@@ -226,7 +244,7 @@ function draw(){
  $('quest').disabled=!dark||marking;
  if(!dark)$('questInfo').textContent='';
  $('secret').textContent=dark?plainNote(priv?.note)||'Ingen DM-noter endnu.':'';
- $('progress').textContent=ids.filter(id=>record(id).status===levels[2]).length+' af 19 fuldt udforsket';
+ $('progress').textContent=levels.map(level=>ids.filter(id=>record(id).status===level).length+' '+level.toLowerCase()).join('  ·  ');
  $('art').innerHTML=ids.map(id=>{
  const {x,y,type}=fields[id],row=record(id),t=dark?dmLabel(id):label(id),badge=['','◐','✓'][levels.indexOf(row.status)];
   
@@ -299,7 +317,7 @@ $('file').onchange=async e=>{
  }catch{$('report').textContent='Kontrollér filen og forbindelsen.'}
 };
 function reset(){
- atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=admin=dark=false;shared={};secret={};position='C3';
+ pending.clear();reports.clear();atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=admin=dark=false;shared={};secret={};position='C3';
  $('box').close();$('form').reset();$('file').value='';$('uid').value='';$('result').textContent='';$('report').textContent='';draw()
 }
 async function connect(){
@@ -322,7 +340,23 @@ async function connect(){
  if(ready)return;
  admin=snap.data().role==='dm';ready=true;draw();
  function watch(ref,fn){stops.push(F.onSnapshot(ref,{includeMetadataChanges:true},s=>{if(n!==session)return;fn(s);draw()},fail))}
- watch(F.collection(db,'hex'),s=>{shared=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));tell((s.metadata.fromCache?'Venter på serveren':'Forbundet')+' · '+(admin?'DM':'Spiller'))});
+ const hexes=F.collection(db,'hex');
+ let refreshing=false,timer;
+ async function reconcile(){
+ if(n!==session||document.hidden||refreshing||!navigator.onLine)return;
+ refreshing=true;
+ try{
+ const s=await F.getDocsFromServer(hexes);
+ if(n!==session)return;
+ mergeSnapshot(s);draw();
+ }catch(err){if(n===session&&err.code==='permission-denied')fail()}
+ finally{refreshing=false}
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(reconcile,250)}
+ for(const event of ['focus','online','pageshow'])window.addEventListener(event,schedule);
+ document.addEventListener('visibilitychange',schedule);
+ stops.push(()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',schedule);for(const event of ['focus','online','pageshow'])window.removeEventListener(event,schedule)});
+ watch(hexes,s=>{mergeSnapshot(s);tell((s.metadata.fromCache?'Venter på serveren':'Forbundet')+' · '+(admin?'DM':'Spiller'))});
  watch(F.doc(db,'party','current'),s=>position=s.data()?.hex||'C3');
  const watchLabels=(path,update)=>stops.push(F.onSnapshot(F.collection(db,path),s=>{
  if(n!==session)return;
