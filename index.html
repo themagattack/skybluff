@@ -35,18 +35,18 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 <g transform="translate(53 54)" stroke="#594432" fill="#694c30"><circle r="19" fill="none"/><path id="needle" d="M0-31L5 0H-5Z"/><use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/><text y="-36">N</text></g>
 <g id="tiles"></g><g pointer-events="none"><path id="river" d="M170 174Q176 187 189 188T204 201Q205 210 220 213M270 308Q289 310 289 325T310 342Q328 344 327 366T344 380" fill="none" stroke="#477782" stroke-width="8"/><use href="#river" stroke="#8abccc" style="opacity:.45" transform="translate(1 -1)"/><g id="art"></g><rect width="540" height="500" filter="url(#grain)" opacity=".11"/></g>
 
-</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="gold">?</b> Rygter</span><span><b>✓</b> Udforsket</span><span>◐ Besøgt</span><span>⚑ Gruppen</span></footer></article>
+</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="gold">?</b> Rygter</span><span><b>✓</b> Udforsket</span><span>◐ Besøgt</span><span>⚑ Gruppen</span><span id="questKey" hidden><b style="background:#ffcf55;color:#542b09;border:1px solid #713e12">!</b> Quest · kun DM</span></footer></article>
 <aside id="panel"><button id="back">↑ Til kortet</button><small id="where"></small><h2 id="title"></h2><p id="other" style="overflow-wrap:anywhere"></p><span id="state"></span><p id="description"></p><hr>
 <small>Gruppens noter</small><p id="memo"></p>
 <button id="edit" disabled>Rediger fælles noter</button>
 <p id="party"></p><button id="move" disabled>Flyt gruppen hertil</button>
-<section id="private" hidden><small>Navne på spillerkortet</small><p class="help">Sæt flueben for at vise navnet. Fjern det for at skjule navnet igen. Gruppens egne noter og navne bevares.</p><div id="switches" style="overflow-wrap:anywhere"></div><button id="changeNames">Rediger stednavne</button><p class="help" id="feedback" role="status"></p><hr><small>Kun for DM</small><h2 id="real"></h2><p id="secret"></p><button id="personal">Rediger DM-noter</button>
+<section id="private" hidden><label style="background:#fff0bf"><input id="quest" type="checkbox">Markér som quest på DM-kortet</label><p class="help" role="status" id="questInfo"></p><small>Navne på spillerkortet</small><p class="help">Sæt flueben for at vise navnet. Fjern det for at skjule navnet igen. Gruppens egne noter og navne bevares.</p><div id="switches" style="overflow-wrap:anywhere"></div><button id="changeNames">Rediger stednavne</button><p class="help" id="feedback" role="status"></p><hr><small>Kun for DM</small><h2 id="real"></h2><p id="secret"></p><button id="personal">Rediger DM-noter</button>
 <details><summary>Importer stednavne</summary>Kun felter uden navneliste tilføjes. Første navn på C1 og C3 vises fra start.<input type="file" id="seedNames" accept=".json"></details><details><summary>Importer de 19 DM-felter</summary>Vælg DM-privat.json. Eksisterende DM-noter bevares.<input id="file" type="file" accept=".json"><p id="report"></p></details></section>
 <hr><p class="help">Klik på et felt for at læse. Højreklik for at skrive i gruppens journal. I kan registrere rygter, før I har været der.</p>
 <details id="admin" hidden><summary>Giv en spiller adgang</summary><input id="uid" placeholder="Spillerens Firebase-UID" aria-label="Spillerens UID"><button id="invite">Giv spilleradgang</button><p id="result"></p></details>
 </aside></main>
 <dialog id="rename"><h2>Stednavne</h2><p>Ét navn pr. linje, højst otte navne på 70 tegn hver. Nye og omdøbte navne starter skjult. Første synlige navn står på kortet.</p><textarea id="lines" rows="5" aria-label="Stednavne"></textarea><p id="nameError"></p><button id="setNames">Gem navne</button> <button id="closeNames">Annuller</button></dialog><dialog id="box"><form id="form"><small id="kind"></small><h2 id="heading"></h2>
-<label for="place">Gruppens eget navn</label><input id="place" maxlength="70">
+<label id="placeLabel" for="place">Gruppens eget navn</label><input id="place" maxlength="70">
 <select aria-label="Udforskning" id="status"><option>Uudforsket</option><option>Rygter</option><option>Besøgt</option><option>Udforsket</option></select>
 <textarea id="note" aria-label="Noter" rows="6" maxlength="6000"></textarea><p id="problem" role="alert"></p>
 <button id="apply">Gem</button> <button type="button" id="cancel">Annuller</button></form></dialog>
@@ -153,6 +153,26 @@ $('seedNames').onchange=async e=>{
  }catch{$('feedback').textContent='Kunne ikke indlæse stednavne.'}
 };
 const tell=t=>$('notice').textContent=t;
+const questTag='[Quest]';
+function hasQuest(note=''){return note===questTag||note.startsWith(questTag+'\n')}
+function plainNote(note=''){return hasQuest(note)?note.slice(questTag.length).replace(/^\n/,''):note}
+function packNote(note,on){return on?questTag+(note?'\n'+note:''):note}
+let marking=false;
+$('quest').onchange=async()=>{
+ if(!admin||!dark||marking)return;
+ const id=selected,on=$('quest').checked,ref=F.doc(db,'privateHex',id);
+ marking=true;$('quest').disabled=true;$('questInfo').textContent='Gemmer …';
+ try{
+ await F.runTransaction(db,async tx=>{
+ const d=(await tx.get(ref)).data()||{name:'',note:'',rev:0};
+ const note=packNote(plainNote(d.note),on);
+ if(note.length>6000)throw Error('length');
+ tx.set(ref,{...d,note,rev:d.rev+1});
+ });
+ $('questInfo').textContent=id+(on?' · Quest markeret':' · Markering fjernet')
+ }catch(e){$('questInfo').textContent=e.message==='length'?'Forkort DM-noten med otte tegn.':'Markeringen blev ikke gemt. Tjek forbindelsen.'}
+ finally{marking=false;draw()}
+};
 function draw(){
  showNames();
  const r=record(selected),priv=secret[selected];
@@ -165,34 +185,43 @@ function draw(){
  $('private').hidden=$('admin').hidden=!dark;$('toggle').hidden=!admin;
  $('toggle').textContent=dark?'Til spillerkort':'Vis DM-kort';document.body.classList.toggle('dark',dark);
  $('real').textContent=dark?priv?.name||'Unavngivet':'';
- $('secret').textContent=dark?priv?.note||'Ingen DM-noter endnu.':'';
+ $('questKey').hidden=!dark;
+ $('quest').checked=dark&&hasQuest(priv?.note);
+ $('quest').disabled=!dark||marking;
+ if(!dark)$('questInfo').textContent='';
+ $('secret').textContent=dark?plainNote(priv?.note)||'Ingen DM-noter endnu.':'';
  $('progress').textContent=ids.filter(id=>record(id).status==='Udforsket').length+' af 19 udforsket';
  $('art').innerHTML=ids.map(id=>{
  const {x,y,type}=fields[id],row={...record(id),visited:record(id).status==='Udforsket'},t=dark?dmLabel(id):label(id),badge=({'Besøgt':'◐','Udforsket':'✓','Rygter':'?'})[row.status]||'';
   
  $(id).setAttribute('class',id===selected?'active':'');
  $(id).setAttribute('aria-pressed',id===selected);
- $(id).setAttribute('aria-label',id+' '+t+' · '+row.status);
+ const quest=dark&&hasQuest(secret[id]?.note);
+ $(id).setAttribute('aria-label',id+' '+t+' · '+row.status+(quest?' · Quest':''));
  return `<g transform="translate(${x} ${y})">${position===id?'<circle cx="-25" cy="-24" r="12" fill="#843821"/><text x="-25" y="-19" style="fill:white">⚑</text>':''}<text y="-27">${id}</text>
  <use href="#${type}" y="10" stroke="#393326" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+ ${quest?'<g transform="translate(-36 4)"><path d="M0 -16 L12 0 L0 16 L-12 0Z" fill="#ffcf55" stroke="#573015" stroke-width="2"/><text y="7" style="fill:#4d2309;font:bold 20px Georgia">!</text></g>':''}
  ${badge?`<circle cx="26" cy="-26" r="11" fill="${row.visited?'#225444':'#98551c'}"/><text x="26" y="-21" style="font: bold 15px system-ui;fill:white">${badge}</text>`:''}
  ${t!==names[type]?`<rect x="-45" y="23" width="90" height="17" rx="6" fill="#243f34"/><text y="35" style="font-size:${t.length>14?9:11}px;fill:white">${escapeText(t.length>17?t.slice(0,16)+'…':t)}</text>`:''}</g>`
  }).join('')
 }
 
-function pick(id){$('feedback').textContent='';selected=id;draw();if(matchMedia('(max-width:780px)').matches)$('panel').scrollIntoView()}
+function pick(id){$('questInfo').textContent='';$('feedback').textContent='';selected=id;draw();if(matchMedia('(max-width:780px)').matches)$('panel').scrollIntoView()}
 function edit(id,dm=false){
  if(!ready||dm&&!dark)return;
  selected=id;draw();
  const r=(dm?secret:shared)[id]||{};
- editing={id,dm,rev:r.rev||0};
- $('place').value=r.name||'';$('note').value=r.note||'';
+ editing={id,dm,rev:r.rev||0,quest:dm&&hasQuest(r.note)};
+ $('placeLabel').textContent=dm?'Privat navn':'Gruppens eget navn';
+ $('note').maxLength=editing.quest?5992:6000;
+ $('place').value=r.name||'';$('note').value=dm?plainNote(r.note):r.note||'';
  $('status').hidden=dm;$('status').value=r.status||'Uudforsket';
  $('kind').textContent=dm?'Privat · kun for DM':'Fælles · alle spillere kan læse';
  $('heading').textContent=id+' · '+names[fields[id].type];
  $('problem').textContent='';$('box').showModal()
 }
 $('edit').onclick=()=>edit(selected);$('personal').onclick=()=>edit(selected,true);
+$('box').onclose=()=>{$('form').reset()};
 $('cancel').onclick=()=>$('box').close();
 $('back').onclick=()=>$('tiles').closest('article').scrollIntoView();
 $('toggle').onclick=()=>{dark=admin&&!dark;draw()};
@@ -200,6 +229,7 @@ $('form').onsubmit=async e=>{
  e.preventDefault();if(!ready)return;
  const {id,dm,rev}=editing,ref=F.doc(db,dm?'privateHex':'hex',id);
  const data={name:$('place').value.trim(),note:$('note').value.trim(),rev:rev+1};
+ if(dm)data.note=packNote(data.note,editing.quest);
  if(!dm)data.status=$('status').value;
  $('apply').disabled=true;
  try{
