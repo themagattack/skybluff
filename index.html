@@ -1,0 +1,202 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Skybluff · Spillerkort</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efdf;color:#24392f;font:16px/1.5 Georgia,serif}header{background:#18392f;color:#fff4d8;border-bottom:3px solid #ba9253}nav,main{max-width:1180px;margin:auto;padding:18px 4%;display:flex;align-items:center;gap:16px}nav{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.15}small,button,label,summary{font: bold 13px system-ui}small{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#86502b}header small{color:#e2c283}button,input{padding:10px 14px;border:1px solid #ae9260;border-radius:6px;color:inherit;background:transparent}button,summary{cursor:pointer}button:hover{background:#cfaa6338}main{align-items:stretch;display:grid;grid-template-columns:1.85fr 1fr;padding-top:26px;gap:24px}article,aside,dialog{border:1px solid #c9b894;border-radius:12px;background:#fffbef;box-shadow:0 5px 16px #4229090d}article{background:radial-gradient(#fff5d8,#ead7af);padding:12px;display:grid;align-content:center}aside,dialog{padding:24px}dialog{width:min(90%,370px);color:inherit}dialog::backdrop{background:#10231fba}input{width:100%;margin:12px 0;font-size:18px}svg{display:block;width:100%}svg text{text-anchor:middle;fill:#302a1f;font-weight:bold;font-size:16px}g[role]{cursor:pointer;outline:none}g[role]:hover polygon,g[role]:focus-visible polygon{stroke:#945224;stroke-width:4;filter:brightness(1.09)}.active polygon{stroke:#902f24;stroke-width:4;fill:#f4cb7a}main{align-items:start;grid-template-columns:1.75fr 1fr}aside{min-width:0}article{position:sticky;top:10px}h2{font-size:28px;line-height:1.2;margin:10px 0}
+p,li{margin:8px 0 14px}ul{padding-left:19px}li::marker{color:#985d29}hr{border:none;border-top:1px solid #d6c6a9;margin:20px 0}
+footer,.help,#saved,summary{font:14px/1.5 system-ui;color:#5a523e}footer{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;padding:6px 0}footer b{display:inline-block;text-align:center;width:22px;border-radius:50%;background:#225444;color:white}footer .gold{background:#98551c}footer .empty{color:#59472a;background:#fff2ce}
+#state{display:inline-block;border-radius:20px;padding:4px 11px;background:#ece5d1;font:600 13px system-ui}#state.done,#edit,#apply{background:#215141;color:white}#state.heard{background:#f9dfac;color:#713808}#edit,#copy{width:100%;margin-top:10px}#saved{margin-top:10px}
+dialog{width:min(94%,440px);max-height:92dvh;color:inherit}dialog::backdrop{background:#10231f99}
+label{display:flex;gap:10px;align-items:start;cursor:pointer;background:#f5efde;border-radius:7px;padding:11px;margin:6px 0;font:15px/1.4 system-ui}
+label:has(:checked){background:#e2edda}input[type=checkbox]{width:19px;height:19px;flex:none;margin:1px 0;accent-color:#245041}summary{cursor:pointer;font-weight:bold;padding:10px 0}textarea{width:100%;padding:10px;font:16px/1.4 Georgia;border:1px solid #c6b28c;border-radius:6px;background:#fffdf5;resize:vertical;margin:6px 0 12px}#memo{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #bb9356;padding-left:12px}
+#progress{text-align:right;font:14px system-ui}#back{display:none}#panel{scroll-margin:10px}
+@media(max-width:780px){main{grid-template-columns:100%;padding:10px;gap:10px}article{position:static;padding:4px}aside{padding:16px}nav{padding:14px}#back{display:block;margin-bottom:12px}footer{font-size:12px;gap:9px}}
+
+[hidden]{display:none!important}input,select{width:100%;margin:6px 0 12px;font:16px Georgia;background:#fffdf5;border-radius:6px;border:1px solid #bba67b;padding:9px}
+#session{max-width:1080px;margin:auto;padding:12px 4%;font:14px system-ui;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#notice{flex:1;min-width:170px;overflow-wrap:anywhere}#private{background:#f5ded2;padding:14px;border-radius:8px;margin:12px 0}
+#secret,#memo,#title{white-space:pre-wrap;overflow-wrap:anywhere}#problem{color:#8e301b}#session button{background:#fffbef}#party{font:14px system-ui;margin-top:8px}
+body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
+</style>
+<header><nav><div><small>Greyhawk &nbsp; / &nbsp; Spillerkort</small><h1>Skybluff</h1></div><div id="progress"></div></nav></header>
+<div id="session"><span id="notice">Forbinder til Skybluff …</span><button hidden id="login">Log ind med Google</button><button hidden id="toggle">Vis DM-kort</button><button hidden id="logout">Log ud</button></div><main><article><svg viewBox="0 0 540 500" aria-label="Skybluff med 19 felter">
+<defs>
+<g id="tree" fill="#436045"><path d="M0 0V-10M-9-6L-4-16H-7L-3-24H-5L0-36L5-24H3L7-16H4L9-6Z"/><path fill="#263e30" stroke="none" d="M0-34V-6H8L3-16H6L2-24H4Z"/></g>
+<g id="wood"><use href="#tree" x="-20" y="12"/><use href="#tree" x="19" y="9"/><use href="#tree" y="22"/></g>
+<g id="house" fill="#fff1ce"><path d="M-11 0V-15H11V0Z M-3 0V-9H2V0" /><path fill="#aa6240" d="M-15-14L0-27L15-14Z"/></g>
+<g id="town"><use href="#house" x="-14" y="4"/><use href="#house" x="14" y="8"/><use href="#house" y="21"/></g>
+<g id="farm"><path d="M-32 6H32M-30 14L-15 6M-19 18L0 6M-6 21L15 6M10 21L30 6"/><use href="#house" y="3"/></g>
+<g id="keep" fill="#35443b"><path d="M-29 17V-14H-24V-9H-18V-14H-13V0H13V-14H18V-9H24V-14H29V17H6V10A6 6 0 0 0-6 10V17Z"/><path fill="#ae4329" d="M-22-14V-32L-6-28L-22-24M20-14V-32L36-28L20-24"/></g>
+<g id="tower"><path fill="#ede0bf" d="M-14 17H14L10-11H13V-23H7V-18H3V-23H-3V-18H-7V-23H-13V-11H-10Z"/><path d="M-10-11H10M0-6V0M-3 17V9Q0 3 3 9V17" fill="#443525"/></g>
+<g id="hill" fill="#bfac66"><path d="M-34 7Q-12-24 9 5M-2-2Q17-21 34 6M-18 17Q1-2 23 16"/></g>
+<g id="peak"><path fill="#aa9a81" d="M-39 14L-16-16L-5-4L11-28L39 14"/><path fill="#fff9eb" d="M-26-3L-16-16L-6-5L-16-8ZM-3-7L11-28L25-7L13-12L7-6L5-11Z"/><path d="M-5-4L-18 14"/></g>
+<g id="grave" fill="#c1b399"><path d="M-29 13V0A6 6 0 0 1-17 0V13M-7 7V-11A7 7 0 0 1 7-11V7M17 13V0A6 6 0 0 1 29 0V13M0-12V-3M-3-9H3"/></g>
+<g id="bridge"><path fill="#cbac80" d="M-26 13V0Q0-26 26 0V13H17Q0-15-17 13ZM-25 5H-18M25 5H18M0-13V-7M-13-10L-10-4M13-10L10-4"/></g>
+<filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3"/></filter>
+</defs>
+<g transform="translate(53 54)" stroke="#594432" fill="#694c30"><circle r="19" fill="none"/><path id="needle" d="M0-31L5 0H-5Z"/><use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/><text y="-36">N</text></g>
+<g id="tiles"></g><g pointer-events="none"><path id="river" d="M170 174Q176 187 189 188T204 201Q205 210 220 213M270 308Q289 310 289 325T310 342Q328 344 327 366T344 380" fill="none" stroke="#477782" stroke-width="8"/><use href="#river" stroke="#8abccc" style="opacity:.45" transform="translate(1 -1)"/><g id="art"></g><rect width="540" height="500" filter="url(#grain)" opacity=".11"/></g>
+
+</svg><footer><span><b class="empty">○</b> Uudforsket</span><span><b class="gold">?</b> Rygter</span><span><b>✓</b> Udforsket</span><span>◐ Besøgt</span><span>⚑ Gruppen</span></footer></article>
+<aside id="panel"><button id="back">↑ Til kortet</button><small id="where"></small><h2 id="title"></h2><span id="state"></span><p id="description"></p><hr>
+<small>Gruppens noter</small><p id="memo"></p>
+<button id="edit" disabled>Rediger fælles noter</button>
+<p id="party"></p><button id="move" disabled>Flyt gruppen hertil</button>
+<section id="private" hidden><small>Kun for DM</small><h2 id="real"></h2><p id="secret"></p><button id="personal">Rediger DM-noter</button>
+<details><summary>Importer de 19 DM-felter</summary>Vælg DM-privat.json. Eksisterende DM-noter bevares.<input id="file" type="file" accept=".json"><p id="report"></p></details></section>
+<hr><p class="help">Klik på et felt for at læse. Højreklik for at skrive i gruppens journal. I kan registrere rygter, før I har været der.</p>
+<details id="admin" hidden><summary>Giv en spiller adgang</summary><input id="uid" placeholder="Spillerens Firebase-UID" aria-label="Spillerens UID"><button id="invite">Giv spilleradgang</button><p id="result"></p></details>
+</aside></main>
+<dialog id="box"><form id="form"><small id="kind"></small><h2 id="heading"></h2>
+<label for="place">Stednavn</label><input id="place" maxlength="70">
+<select aria-label="Udforskning" id="status"><option>Uudforsket</option><option>Rygter</option><option>Besøgt</option><option>Udforsket</option></select>
+<textarea id="note" aria-label="Noter" rows="6" maxlength="6000"></textarea><p id="problem" role="alert"></p>
+<button id="apply">Gem</button> <button type="button" id="cancel">Annuller</button></form></dialog>
+<script src="./config.js"></script><script type="module">
+const $=id=>document.getElementById(id), fields={}, names={wood:'Skov',peak:'Bjerge',hill:'Bakker',town:'Landsby',farm:'Landbrugsjord',tower:'Vagttårn',grave:'Gravplads',keep:'Skybluff Keep',bridge:'Flodbro'};
+let selected='C3';
+['peak wood tower','wood wood wood hill','farm wood keep wood wood','town wood bridge wood','wood grave wood'].forEach((row,r)=>{
+ const cells=row.split(' ');
+ cells.forEach((type,c)=>{
+ const id='ABCDE'[r]+(c+1),x=270+(c-(cells.length-1)/2)*100,y=250+(r-2)*86.6025;
+ fields[id]={x,y,type};
+ $('tiles').insertAdjacentHTML('beforeend',`<g role="button" tabindex="0" aria-label="${id} ${names[type]}" id="${id}" transform="translate(${x} ${y})"><polygon points="0,-57.735 50,-28.868 50,28.868 0,57.735 -50,28.868 -50,-28.868" fill="${type==='wood'?['#c9ce92','#b9c68a','#d3d59e'][(r+c)%3]:type==='peak'?'#ddd1b9':'#f6e5b7'}" stroke="#58442b" stroke-width="1.8"/></g>`);
+ $(id).onclick=()=>pick(id);
+ $(id).oncontextmenu=e=>{e.preventDefault();edit(id)};
+ $(id).onkeydown=e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();edit(id)}else if(['Enter',' '].includes(e.key)){e.preventDefault();pick(id)}};
+ });
+});
+const ids=Object.keys(fields);
+const landscapes=[
+'Bjergtoppene rager op over skovgrænsen. Her er stigningen stejl.',
+'Granerne står tæt mellem de snedækkede bakker.',
+'Et vagttårn hæver sig over trætoppene mod syd.',
+'Skoven strækker sig fra bjergenes fod til markerne mod syd.',
+'Et vandløb skærer gennem skoven på vej mod fæstningen.',
+'Mellem stammerne kan I skimte tårnet mod nord.',
+'Lave bakker rejser sig øst for skoven.',
+'Marker og hegn omgiver gårdene vest for skoven.',
+'Skoven breder sig mellem gårdene og Skybluff Keep.',
+'Fra fæstningens mure kan I se skoven på begge sider af floden.',
+'Øst for fæstningen lukker trækronerne sig over jer.',
+'Her ved skovens østlige kant ligger bakkerne mod nord.',
+'Røgen stiger fra landsbyens skorstene syd for markerne.',
+'Skovbunden er dækket af nåle og sne øst for landsbyen.',
+'En stenbro spænder over floden sydøst for fæstningen.',
+'Granerne står i læ af hinanden øst for broen.',
+'Skoven strækker sig sydpå fra landsbyen.',
+'En gruppe gravsten stikker op gennem sneen.',
+'Her fortsætter skoven syd for floden.'
+];
+
+let shared={},secret={},position='C3',dark=false,ready=false,admin=false,editing,db,F,user,stops=[],session=0;
+const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const record=id=>shared[id]||{name:'',note:'',status:'Uudforsket'};
+const label=id=>record(id).name||names[fields[id].type];
+const tell=t=>$('notice').textContent=t;
+function draw(){
+ const r=record(selected),priv=secret[selected];
+ $('where').textContent=selected+' · '+names[fields[selected].type];
+ $('title').textContent=label(selected);$('description').textContent=landscapes[ids.indexOf(selected)];
+ $('state').textContent=r.status;$('state').className=r.status==='Udforsket'?'done':r.status==='Uudforsket'?'':'heard';
+ $('memo').textContent=r.note||'Ingen fælles noter endnu.';
+ $('party').textContent='Gruppens position · '+position;
+ $('move').disabled=!ready||position===selected;$('edit').disabled=!ready;
+ $('private').hidden=$('admin').hidden=!dark;$('toggle').hidden=!admin;
+ $('toggle').textContent=dark?'Til spillerkort':'Vis DM-kort';document.body.classList.toggle('dark',dark);
+ $('real').textContent=dark?priv?.name||'Unavngivet':'';
+ $('secret').textContent=dark?priv?.note||'Ingen DM-noter endnu.':'';
+ $('progress').textContent=ids.filter(id=>record(id).status==='Udforsket').length+' af 19 udforsket';
+ $('art').innerHTML=ids.map(id=>{
+ const {x,y,type}=fields[id],row={...record(id),visited:record(id).status==='Udforsket'},t=(dark&&secret[id]?.name)||label(id),badge=({'Besøgt':'◐','Udforsket':'✓','Rygter':'?'})[row.status]||'';
+  
+ $(id).setAttribute('class',id===selected?'active':'');
+ $(id).setAttribute('aria-pressed',id===selected);
+ $(id).setAttribute('aria-label',id+' '+t+' · '+row.status);
+ return `<g transform="translate(${x} ${y})">${position===id?'<circle cx="-25" cy="-24" r="12" fill="#843821"/><text x="-25" y="-19" style="fill:white">⚑</text>':''}<text y="-27">${id}</text>
+ <use href="#${type}" y="10" stroke="#393326" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+ ${badge?`<circle cx="26" cy="-26" r="11" fill="${row.visited?'#225444':'#98551c'}"/><text x="26" y="-21" style="font: bold 15px system-ui;fill:white">${badge}</text>`:''}
+ ${id==='C3'||t!==names[type]?`<rect x="-45" y="23" width="90" height="17" rx="6" fill="#243f34"/><text y="35" style="font-size:11px;fill:white">${escapeText(t.length>14?t.slice(0,13)+'…':t)}</text>`:''}</g>`
+ }).join('')
+}
+
+function pick(id){selected=id;draw();if(matchMedia('(max-width:780px)').matches)$('panel').scrollIntoView()}
+function edit(id,dm=false){
+ if(!ready||dm&&!dark)return;
+ selected=id;draw();
+ const r=(dm?secret:shared)[id]||{};
+ editing={id,dm,rev:r.rev||0};
+ $('place').value=r.name||'';$('note').value=r.note||'';
+ $('status').hidden=dm;$('status').value=r.status||'Uudforsket';
+ $('kind').textContent=dm?'Privat · kun for DM':'Fælles · alle spillere kan læse';
+ $('heading').textContent=id+' · '+names[fields[id].type];
+ $('problem').textContent='';$('box').showModal()
+}
+$('edit').onclick=()=>edit(selected);$('personal').onclick=()=>edit(selected,true);
+$('cancel').onclick=()=>$('box').close();
+$('back').onclick=()=>$('tiles').closest('article').scrollIntoView();
+$('toggle').onclick=()=>{dark=admin&&!dark;draw()};
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!ready)return;
+ const {id,dm,rev}=editing,ref=F.doc(db,dm?'privateHex':'hex',id);
+ const data={name:$('place').value.trim(),note:$('note').value.trim(),rev:rev+1};
+ if(!dm)data.status=$('status').value;
+ $('apply').disabled=true;
+ try{
+ await F.runTransaction(db,async tx=>{
+ const old=await tx.get(ref);
+ if((old.data()?.rev||0)!==rev)throw Error('conflict');
+ tx.set(ref,data)
+ });
+ if(editing?.id===id&&editing.dm===dm)$('box').close()
+ }catch(err){$('problem').textContent=err.message==='conflict'?'Feltet blev ændret imens. Kopiér din tekst, luk og åbn feltet igen.':'Kunne ikke gemme. Tjek forbindelse og adgang.'}
+ finally{$('apply').disabled=false}
+};
+$('move').onclick=async()=>{if(ready)try{await F.setDoc(F.doc(db,'party','current'),{hex:selected})}catch{tell('Kunne ikke flytte gruppen.')}};
+$('invite').onclick=async()=>{
+ const id=$('uid').value.trim();
+ if(!admin||!/^[-_a-zA-Z0-9]{10,128}$/.test(id))return $('result').textContent='Kontrollér UID.';
+ try{await F.setDoc(F.doc(db,'members',id),{role:'player'});$('result').textContent='Adgang givet. Spilleren kan nu åbne kortet.'}
+ catch{$('result').textContent='Tjek UID og adgang. Eksisterende medlemmer kan ikke overskrives.'}
+};
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file||!admin)return;
+ try{
+ const obj=JSON.parse(await file.text());
+ await F.runTransaction(db,async tx=>{
+ const refs=ids.map(id=>F.doc(db,'privateHex',id));
+ const rows=await Promise.all(refs.map(ref=>tx.get(ref)));
+ rows.forEach((row,i)=>{if(!row.exists()){const {name,note}=obj[ids[i]];tx.set(refs[i],{name,note,rev:1})}})
+ });$('report').textContent='DM-felterne er indlæst.'
+ }catch{$('report').textContent='Kontrollér filen og forbindelsen.'}
+};
+function reset(){
+ session++;stops.forEach(stop=>stop());stops=[];ready=admin=dark=false;shared={};secret={};position='C3';
+ $('box').close();$('form').reset();$('file').value='';$('uid').value='';$('result').textContent='';$('report').textContent='';draw()
+}
+async function connect(){
+ const config=window.firebaseConfig;
+ if(!config?.projectId){tell('Forhåndsvisning · Firebase mangler i config.js.');return}
+ const sdk='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+ const [app,A,store]=await Promise.all(['app','auth','firestore'].map(x=>import(sdk+x+'.js')));
+ F=store;const instance=app.initializeApp(config),auth=A.getAuth(instance);db=F.getFirestore(instance);
+ $('login').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(err=>tell('Login mislykkedes · '+err.code));
+ $('logout').onclick=()=>A.signOut(auth);
+ A.onAuthStateChanged(auth,u=>{
+ reset();user=u;$('login').hidden=!!u;$('logout').hidden=!u;
+ if(!u)return tell('Log ind for at åbne gruppens journal.');
+ tell('Kontrollerer adgang …');const n=session;
+ function fail(){if(n===session){reset();tell('Adgang afvist eller afbrudt. Tjek Firebase-reglerne og genindlæs. UID · '+u.uid)}}
+ stops.push(F.onSnapshot(F.doc(db,'members',u.uid),snap=>{
+ if(n!==session)return;
+ if(ready&&(!snap.exists()||admin!==(snap.data().role==='dm')))return fail();
+ if(!snap.exists())return tell('Send dette UID til din DM · '+u.uid);
+ if(ready)return;
+ admin=snap.data().role==='dm';ready=true;draw();
+ function watch(ref,fn){stops.push(F.onSnapshot(ref,{includeMetadataChanges:true},s=>{if(n!==session)return;fn(s);draw()},fail))}
+ watch(F.collection(db,'hex'),s=>{shared=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));tell((s.metadata.fromCache?'Venter på serveren':'Forbundet')+' · '+(admin?'DM':'Spiller'))});
+ watch(F.doc(db,'party','current'),s=>position=s.data()?.hex||'C3');
+ if(admin)watch(F.collection(db,'privateHex'),s=>secret=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])))
+ },fail))
+ })
+}
+draw();connect().catch(()=>tell('Kunne ikke starte Firebase. Kontrollér config.js og netforbindelsen.'));
+</script></html>
