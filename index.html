@@ -73,8 +73,8 @@ const landscapes=[
 'Et vandløb skærer gennem skoven på vej mod fæstningen.',
 'Mellem stammerne kan I skimte tårnet mod nord.',
 'Lave bakker rejser sig øst for skoven.',
-'Marker og hegn omgiver gårdene vest for skoven.',
-'Skoven breder sig mellem gårdene og Skybluff Keep.',
+'Vest for skoven ligger Copperhead Farms omgivet af marker og hegn.',
+'Skoven breder sig mellem Copperhead Farms og Skybluff Keep.',
 'Fra fæstningens mure kan I se skoven på begge sider af floden.',
 'Øst for fæstningen lukker trækronerne sig over jer.',
 'Her ved skovens østlige kant ligger bakkerne mod nord.',
@@ -90,7 +90,11 @@ const landscapes=[
 let shared={},secret={},position='C3',dark=false,ready=false,admin=false,editing,db,F,user,stops=[],session=0;
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const record=id=>shared[id]||{name:'',note:'',status:'Uudforsket'};
-const label=id=>record(id).name||names[fields[id].type];
+function locationName(id,name){
+ if(id==='C1' && (!name||name==='Landbrugsjord'))return 'Copperhead Farms';
+ return name||'';
+}
+const label=id=>locationName(id,record(id).name)||names[fields[id].type];
 const tell=t=>$('notice').textContent=t;
 function draw(){
  const r=record(selected),priv=secret[selected];
@@ -102,11 +106,11 @@ function draw(){
  $('move').disabled=!ready||position===selected;$('edit').disabled=!ready;
  $('private').hidden=$('admin').hidden=!dark;$('toggle').hidden=!admin;
  $('toggle').textContent=dark?'Til spillerkort':'Vis DM-kort';document.body.classList.toggle('dark',dark);
- $('real').textContent=dark?priv?.name||'Unavngivet':'';
+ $('real').textContent=dark?locationName(selected,priv?.name)||'Unavngivet':'';
  $('secret').textContent=dark?priv?.note||'Ingen DM-noter endnu.':'';
  $('progress').textContent=ids.filter(id=>record(id).status==='Udforsket').length+' af 19 udforsket';
  $('art').innerHTML=ids.map(id=>{
- const {x,y,type}=fields[id],row={...record(id),visited:record(id).status==='Udforsket'},t=(dark&&secret[id]?.name)||label(id),badge=({'Besøgt':'◐','Udforsket':'✓','Rygter':'?'})[row.status]||'';
+ const {x,y,type}=fields[id],row={...record(id),visited:record(id).status==='Udforsket'},t=(dark&&locationName(id,secret[id]?.name))||label(id),badge=({'Besøgt':'◐','Udforsket':'✓','Rygter':'?'})[row.status]||'';
   
  $(id).setAttribute('class',id===selected?'active':'');
  $(id).setAttribute('aria-pressed',id===selected);
@@ -114,7 +118,7 @@ function draw(){
  return `<g transform="translate(${x} ${y})">${position===id?'<circle cx="-25" cy="-24" r="12" fill="#843821"/><text x="-25" y="-19" style="fill:white">⚑</text>':''}<text y="-27">${id}</text>
  <use href="#${type}" y="10" stroke="#393326" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
  ${badge?`<circle cx="26" cy="-26" r="11" fill="${row.visited?'#225444':'#98551c'}"/><text x="26" y="-21" style="font: bold 15px system-ui;fill:white">${badge}</text>`:''}
- ${id==='C3'||t!==names[type]?`<rect x="-45" y="23" width="90" height="17" rx="6" fill="#243f34"/><text y="35" style="font-size:11px;fill:white">${escapeText(t.length>14?t.slice(0,13)+'…':t)}</text>`:''}</g>`
+ ${id==='C3'||t!==names[type]?`<rect x="-45" y="23" width="90" height="17" rx="6" fill="#243f34"/><text y="35" style="font-size:${t==='Copperhead Farms'?9:11}px;fill:white">${escapeText(t!=='Copperhead Farms'&&t.length>14?t.slice(0,13)+'…':t)}</text>`:''}</g>`
  }).join('')
 }
 
@@ -124,7 +128,7 @@ function edit(id,dm=false){
  selected=id;draw();
  const r=(dm?secret:shared)[id]||{};
  editing={id,dm,rev:r.rev||0};
- $('place').value=r.name||'';$('note').value=r.note||'';
+ $('place').value=locationName(id,r.name);$('note').value=r.note||'';
  $('status').hidden=dm;$('status').value=r.status||'Uudforsket';
  $('kind').textContent=dm?'Privat · kun for DM':'Fælles · alle spillere kan læse';
  $('heading').textContent=id+' · '+names[fields[id].type];
