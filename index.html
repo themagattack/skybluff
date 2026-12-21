@@ -244,7 +244,7 @@ band.innerHTML='<ellipse cy="12" rx="41" ry="9" fill="#30192a" opacity=".25"/>'+
 }).join('');
 const bodies=heroes.map((_,i)=>$('step'+i));
 function pose(x,y,face,time){
- point={x,y};
+ point={x,y,face};
  band.setAttribute('transform',`translate(${x} ${y}) scale(${face} 1)`);
  bodies.forEach((body,i)=>{
  const phase=time/80+i*1.7, stride=time?1-Math.cos(phase):0;
@@ -263,14 +263,17 @@ function showParty(){
  destination=position;
  band.setAttribute('visibility','visible');
  const to=fields[position],from=point;
- if(!from||reduced.matches)return pose(to.x,to.y,1,0);
+ // Face away from Skybluff at rest. On the central column keep the arrival direction.
+ const travel=Math.sign(to.x-(from?.x??to.x))||from?.face||1;
+ const facing=Math.sign(to.x-fields.C3.x)||travel;
+ if(!from||reduced.matches)return pose(to.x,to.y,facing,0);
  const dx=to.x-from.x,dy=to.y-from.y,start=performance.now();
  const duration=Math.min(2500,500+Math.hypot(dx,dy)*6);
  function walk(now){
  const elapsed=Math.max(0,now-start),t=elapsed/duration;
- if(t>=1||reduced.matches)return pose(to.x,to.y,1,0);
+ if(t>=1||reduced.matches)return pose(to.x,to.y,facing,0);
  const progress=t*t*(3-2*t);
- pose(from.x+dx*progress,from.y+dy*progress,dx<0?-1:1,elapsed);
+ pose(from.x+dx*progress,from.y+dy*progress,travel,elapsed);
  frame=requestAnimationFrame(walk)
  }
  frame=requestAnimationFrame(walk)
