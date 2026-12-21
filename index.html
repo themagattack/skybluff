@@ -91,7 +91,7 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 .nearNpc .portrait{width:32px;height:32px;font-size:14px;margin-right:6px}
 #locals{margin:18px 0}
 @media(max-width:780px){header nav{flex-wrap:wrap}#progress{display:none}.gFilters{grid-template-columns:1fr 1fr}.gFilters input{grid-column:1/-1}#npcBox{padding:15px}#sections a{padding:6px}}
-</style>
+.batchLine{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ceb78f;font:14px/1.5 system-ui}.batchLine .portrait{flex:none}#batch{padding:10px 16px;background:#fffbef;border:1px solid #ceb78f;border-radius:10px}#batch label{display:block}</style>
 <header><nav><div><small>Greyhawk &nbsp; / &nbsp; Spillerkort</small><h1>Skybluff</h1></div><div id="sections"><a id="mapNav" href="#kort">Verdenskort</a><a id="peopleNav" href="#persongalleri">Persongalleri</a></div><div id="progress"></div></nav></header>
 <div id="session"><span id="notice">Forbinder til Skybluff …</span><button hidden id="login">Log ind med Google</button><button hidden id="toggle">Vis DM-kort</button><button hidden id="logout">Log ud</button></div><section id="day" aria-label="Tid og rejse">
 <div class="clockrow"><strong id="hourText" aria-live="polite"></strong>
@@ -132,6 +132,7 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 <details id="admin" hidden><summary>Giv en spiller adgang</summary><input id="uid" placeholder="Spillerens Firebase-UID" aria-label="Spillerens UID"><button id="invite">Giv spilleradgang</button><p id="result"></p></details>
 </aside></main><section id="gallery" hidden>
 <div class="gTop"><div><small>Skybluff · Gruppens journal</small><h2>Persongalleri</h2></div><button id="newNpc" class="ink" disabled>＋ Opret NPC</button></div>
+<details id="batch" hidden><summary>Importér personer · DM</summary><p class="help">Vælg en JSON-liste med op til 50 personer. Eksisterende navne springes over. Kontrollér profilerne før deling.</p><label>Personliste<input type="file" id="batchFile" accept=".json"></label><label>Portrætark (valgfrit)<input type="file" id="batchImage" accept="image/webp,image/jpeg,image/png"></label><div id="batchPreview"></div><p role="status" id="batchMsg"></p><button class="ink" id="batchSave" disabled>Del profiler med gruppen</button></details>
 <div class="gFilters">
 <input type="search" id="findNpc" placeholder="Søg på navn, rolle eller noter" aria-label="Søg efter personer">
 <select id="findTown" aria-label="Sted"></select><select id="findBond" aria-label="Relation"></select><select id="findLife" aria-label="Status"></select>
@@ -719,7 +720,85 @@ $('npcForm').onsubmit=async e=>{
 };
 switchPage();
 
+let incoming=[],importBusy=false,importToken=0;
+function resetBatch(){
+ importToken++;incoming=[];importBusy=false;
+ $('batchFile').value=$('batchImage').value=$('batchMsg').textContent=$('batchPreview').textContent='';
+ $('batchSave').disabled=true;$('batchFile').disabled=$('batchImage').disabled=false
+}
+async function loadBatch(){
+ if(!dark||!admin||importBusy)return;
+ const token=++importToken, file=$('batchFile').files[0],source=$('batchImage').files[0];
+ incoming=[];$('batchPreview').textContent='';$('batchSave').disabled=true;
+ if(!file)return;
+ let bitmap;
+ try{
+ if(file.size>500000)throw Error();
+ const input=JSON.parse(await file.text());
+ if(!Array.isArray(input)||!input.length||input.length>50)throw Error();
+ if(source){
+ if(source.size>15000000||!['image/png','image/jpeg','image/webp'].includes(source.type))throw Error();
+ bitmap=await createImageBitmap(source)
+ }
+ if(token!==importToken)return;
+ const namesUsed=new Set(directory.map(x=>x.p.name.trim().toLowerCase()));
+ const list=[];
+ for(const raw of input){
+ const p={id:crypto.randomUUID(),pic:''};
+ for(const [key,field] of Object.entries(fieldNames)){
+ const value=raw[key]??'';
+ if(typeof value!=='string'||value.length>($(field).maxLength||100))throw Error();
+ p[key]=value.trim()
+ }
+ if(!p.name||p.town&&!ids.includes(p.town))throw Error();
+ if(namesUsed.has(p.name.toLowerCase()))continue;
+ namesUsed.add(p.name.toLowerCase());
+ if(!bonds.includes(p.bond))p.bond=bonds[0];
+ if(!lives.includes(p.life))p.life=lives[0];
+ if(raw.crop){
+ if(!bitmap){$('batchMsg').textContent='Vælg også billedet med portrætterne.';return}
+ const [x,y,size]=raw.crop;
+ if(![x,y,size].every(Number.isInteger)||x<0||y<0||size<1||x+size>bitmap.width||y+size>bitmap.height)throw Error();
+ const cv=document.createElement('canvas');
+ for(const side of [104,88,72,56,40]){
+ cv.width=cv.height=side;
+ cv.getContext('2d').drawImage(bitmap,x,y,size,size,0,0,side,side);
+ const src=cv.toDataURL('image/webp',.69);
+ if(src.length<2500){p.pic=src;break}
+ }
+ if(!p.pic)throw Error()
+ }
+ list.push(p)
+ }
+ incoming=list;
+ $('batchPreview').innerHTML=list.map(p=>'<div class="batchLine">'+portrait(p)+'<span><b>'+escapeText(p.name)+'</b> · '+escapeText([p.job,p.race,p.town].filter(Boolean).join(' · '))+'<br>'+escapeText(p.text)+'</span></div>').join('');
+ $('batchMsg').textContent=list.length+' nye profiler til hele gruppen · '+(input.length-list.length)+' navne sprunget over';
+ $('batchSave').disabled=!list.length
+ }catch{if(token===importToken)$('batchMsg').textContent='Kontrollér filformatet og portrætternes placering.'}
+ finally{bitmap?.close()}
+}
+$('batchFile').onchange=$('batchImage').onchange=loadBatch;
+$('batchSave').onclick=async()=>{
+ if(!ready||!admin||!dark||importBusy||!incoming.length)return;
+ const n=session;
+ importBusy=true;$('batchSave').disabled=$('batchFile').disabled=$('batchImage').disabled=true;
+ try{
+ let saved=0;
+ for(const p of incoming){
+ if(n!==session||!admin||!dark)break;
+ if(directory.some(x=>x.p.name.trim().toLowerCase()===p.name.toLowerCase()))continue;
+ const result=await writePerson({dm:false},p,false,'');
+ if(n!==session)return;
+ for(const {slot,data} of result)mergeHex(slot,data);
+ peopleView();$('batchMsg').textContent=++saved+' profiler gemt …'
+ }
+ if(n===session){resetBatch();resetFilters();draw();$('batchMsg').textContent=saved+' profiler gemt i gruppens galleri.'}
+ }catch{if(n===session){$('batchMsg').textContent='Importen stoppede. Allerede gemte profiler bevares. Tjek forbindelsen og prøv igen.';$('batchSave').disabled=false}}
+ finally{if(n===session)importBusy=$('batchFile').disabled=$('batchImage').disabled=false}
+};
+
 function draw(){
+ $('batch').hidden=!admin||!dark;
  peopleView();
  showTime();
  showParty();
@@ -777,7 +856,7 @@ $('edit').onclick=()=>edit(selected);$('personal').onclick=()=>edit(selected,tru
 $('box').onclose=()=>{$('form').reset()};
 $('cancel').onclick=()=>$('box').close();
 $('back').onclick=()=>$('tiles').closest('article').scrollIntoView();
-$('toggle').onclick=()=>{dark=admin&&!dark;draw()};
+$('toggle').onclick=()=>{if(importBusy)return;resetBatch();dark=admin&&!dark;draw()};
 $('form').onsubmit=async e=>{
  e.preventDefault();if(!ready)return;
  const {id,dm,rev,original,quest}=editing,ref=F.doc(db,dm?'privateHex':'hex',id);
@@ -821,6 +900,7 @@ $('file').onchange=async e=>{
  }catch{$('report').textContent='Kontrollér filen og forbindelsen.'}
 };
 function reset(){
+ resetBatch();
  closeNpc();
  switching=false;$('rideMsg').textContent='';setting=false;shownTime=-1;$('clockMsg').textContent='';
  pending.clear();reports.clear();atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=admin=dark=false;shared={};secret={};partyLoaded=false;position='C3';
