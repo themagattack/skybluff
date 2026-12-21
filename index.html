@@ -31,9 +31,37 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 #stages #partial[aria-pressed=true]{background:#275d85}
 #stages #full[aria-pressed=true]{background:#195636}
 #exploreMsg{font:13px system-ui}
+#day{max-width:1180px;padding:0 4%;margin:auto}
+.clockrow,.legend,#setHour{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clockrow,.legend{background:#fffbef;border:1px solid #c9b894;padding:9px 16px}
+.clockrow{border-radius:12px 12px 0 0;justify-content:space-between}
+#hourText{font-size:21px;font-variant-numeric:tabular-nums}
+#clockMsg:empty{display:none}
+#clockMsg{font:13px system-ui;color:#962e1f}
+#setHour input,#setHour button{margin:0;width:auto;padding:6px 9px}
+#setHour button:first-of-type{background:#18392f;color:#fff4d8}
+#skyScroll{overflow-x:auto;scrollbar-width:thin;background:#e6c591}
+#sky{min-width:920px;aspect-ratio:2048/480;background:url(day.webp) center top/100% auto no-repeat;position:relative}
+#nowBand{position:absolute;top:69%;bottom:0;width:3.85%;transform:translateX(-50%);background:#ffd66745;border:2px solid #96351c;box-shadow:0 0 0 2px #ffda7f inset;border-radius:4px}
+#nowBand img{width:285%;position:absolute;bottom:102%;left:50%;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 2px 2px #29160299)}
+@media(prefers-reduced-motion:no-preference){#nowBand{transition:left .7s ease}}
+.legend{border-radius:0 0 12px 12px;gap:6px 24px;font:14px system-ui;border-top:3px solid #aa783e;align-items:baseline}
+.legend details{margin:0 0 0 auto;padding:0;border:0}
+#trip{border-left:3px solid #b98c46;padding-left:12px;font:14px/1.6 system-ui}
+@media(max-width:780px){.legend details{margin:0}.legend{display:grid}.clockrow{padding:10px}#setHour{gap:4px}#setHour button{padding:7px}}
 </style>
 <header><nav><div><small>Greyhawk &nbsp; / &nbsp; Spillerkort</small><h1>Skybluff</h1></div><div id="progress"></div></nav></header>
-<div id="session"><span id="notice">Forbinder til Skybluff …</span><button hidden id="login">Log ind med Google</button><button hidden id="toggle">Vis DM-kort</button><button hidden id="logout">Log ud</button></div><main><article><svg viewBox="0 0 540 500" aria-label="Skybluff med 19 felter">
+<div id="session"><span id="notice">Forbinder til Skybluff …</span><button hidden id="login">Log ind med Google</button><button hidden id="toggle">Vis DM-kort</button><button hidden id="logout">Log ud</button></div><section id="day" aria-label="Tid og rejse">
+<div class="clockrow"><strong id="hourText" aria-live="polite"></strong>
+<form id="setHour" hidden><input type="time" required id="timeInput" aria-label="Nyt klokkeslæt"><button>Stil uret</button><button type="button" id="halfHour">+30 min</button><button type="button" id="oneHour">+1 t</button></form>
+<span id="clockMsg" role="status"></span></div>
+<div id="skyScroll" tabindex="0" aria-label="Døgnets 24 timer"><div id="sky">
+<div id="nowBand"><img src="knight.webp" alt=""></div>
+</div></div>
+<div class="legend"><b>1 felt = 5 km</b><span>Almindeligt terræn · 1 time</span><span>Bakker og bjerge · 2 timer</span>
+<details><summary>Udforskning og hvil</summary>Kort undersøgelse · 30–60 min<br>Grundig søgning · 1–3 timer<br>Kort hvil · 1 time<br>Langt hvil i sikkerhed · 8 timer</details></div>
+</section>
+<main><article><svg viewBox="0 0 540 500" aria-label="Skybluff med 19 felter">
 <defs>
 <g id="tree" fill="#436045"><path d="M0 0V-10M-9-6L-4-16H-7L-3-24H-5L0-36L5-24H3L7-16H4L9-6Z"/><path fill="#263e30" stroke="none" d="M0-34V-6H8L3-16H6L2-24H4Z"/></g>
 <g id="wood"><use href="#tree" x="-20" y="12"/><use href="#tree" x="19" y="9"/><use href="#tree" y="22"/></g>
@@ -56,7 +84,7 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 <aside id="panel"><button id="back">↑ Til kortet</button><small id="where"></small><h2 id="title"></h2><p id="other" style="overflow-wrap:anywhere"></p><span id="state"></span><section id="explore" hidden><small>Udforskning · DM</small><div id="stages" role="group" aria-label="Vælg udforskningsgrad"><button id="empty" aria-label="Uudforsket"><b>○</b>Uudforsket</button><button id="partial" aria-label="Delvist udforsket"><b>◐</b>Delvist<br>udforsket</button><button id="full" aria-label="Fuldt udforsket"><b>✓</b>Fuldt<br>udforsket</button></div><div role="status" id="exploreMsg"></div></section><p id="description"></p><hr>
 <small>Gruppens noter</small><p id="memo"></p>
 <button id="edit" disabled>Rediger fælles noter</button>
-<p id="party"></p><button id="move" disabled>Flyt gruppen hertil</button>
+<p id="party"></p><p id="trip" style="white-space:pre-line" hidden></p><button id="move" disabled>Flyt gruppen hertil</button>
 <section id="private" hidden><label style="background:#fff0bf"><input id="quest" type="checkbox">Markér som quest på DM-kortet</label><p class="help" role="status" id="questInfo"></p><small>Navne på spillerkortet</small><p class="help">Sæt flueben for at vise navnet. Fjern det for at skjule navnet igen. Gruppens egne noter og navne bevares.</p><div id="switches" style="overflow-wrap:anywhere"></div><button id="changeNames">Rediger stednavne</button><p class="help" id="feedback" role="status"></p><hr><small>Kun for DM</small><h2 id="real"></h2><p id="secret"></p><button id="personal">Rediger DM-noter</button>
 <details><summary>Importer stednavne</summary>Kun felter uden navneliste tilføjes. Første navn på C1 og C3 vises fra start.<input type="file" id="seedNames" accept=".json"></details><details><summary>Importer de 19 DM-felter</summary>Vælg DM-privat.json. Eksisterende DM-noter bevares.<input id="file" type="file" accept=".json"><p id="report"></p></details></section>
 <hr><p class="help">Klik på et felt for at læse. Højreklik for at skrive i gruppens journal. I kan registrere rygter, før I har været der.</p>
@@ -74,7 +102,7 @@ let selected='C3';
  const cells=row.split(' ');
  cells.forEach((type,c)=>{
  const id='ABCDE'[r]+(c+1),x=270+(c-(cells.length-1)/2)*100,y=250+(r-2)*86.6025;
- fields[id]={x,y,type};
+ fields[id]={x,y,type,cost:['peak','hill'].includes(type)?2:1};
  $('tiles').insertAdjacentHTML('beforeend',`<g role="button" tabindex="0" aria-label="${id} ${names[type]}" id="${id}" transform="translate(${x} ${y})"><polygon points="0,-57.735 50,-28.868 50,28.868 0,57.735 -50,28.868 -50,-28.868" fill="${type==='wood'?['#c9ce92','#b9c68a','#d3d59e'][(r+c)%3]:type==='peak'?'#ddd1b9':'#f6e5b7'}" stroke="#58442b" stroke-width="1.8"/></g>`);
  $(id).onclick=()=>pick(id);
  $(id).oncontextmenu=e=>{e.preventDefault();edit(id)};
@@ -279,7 +307,81 @@ function showParty(){
  frame=requestAnimationFrame(walk)
 }
 
+function route(start,end){
+ const paths={[start]:[]},time={[start]:0},unseen=new Set(ids);
+ while(unseen.size){
+ const a=[...unseen].sort((a,b)=>(time[a]??Infinity)-(time[b]??Infinity))[0];
+ if(a===end)return paths[a];
+ unseen.delete(a);
+ for(const b of unseen){
+ const A=fields[a],B=fields[b],t=time[a]+B.cost;
+ if(Math.hypot(A.x-B.x,A.y-B.y)<101 && t<(time[b]??Infinity)){time[b]=t;paths[b]=[...paths[a],b]}
+ }
+ }
+}
+// Store a readable time stamp alongside C3's shared journal under the existing Firestore schema.
+const stamp=/(?:^|\n)⏳ Skybluff · ([01]\d|2[0-3]):([0-5]\d)$/;
+const journalText=(note='')=>note.replace(stamp,'');
+function minutes(note){
+ const m=stamp.exec(note||'');
+ return m?Number(m[1])*60+Number(m[2]):480
+}
+function hhmm(t){
+ return [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function withHour(note,t){
+ const body=journalText(note);
+ return body+(body?'\n':'')+'⏳ Skybluff · '+hhmm(t)
+}
+let shownTime=-1,setting=false;
+const columns=[100,177,254,331,409,487,567,648,730,812,895,979,1063,1146,1229,1312,1394,1475,1555,1634,1713,1792,1870,1948];
+function centerHour(){
+ const view=$('skyScroll');
+ view.scrollLeft=$('sky').offsetWidth*columns[Math.floor(minutes(shared.C3?.note)/60)]/2048-view.clientWidth/2
+}
+function showTime(){
+ const t=minutes(shared.C3?.note),hour=Math.floor(t/60);
+ $('setHour').hidden=!ready||!admin||!partyLoaded;
+ if(t!==shownTime){
+ shownTime=t;
+ $('hourText').textContent=(hour<6||hour>=20?'Nat':hour===6?'Daggry':hour<12?'Formiddag':hour===12?'Middag':hour<17?'Eftermiddag':'Skumring')+' · '+hhmm(t);
+ $('timeInput').value=hhmm(t);
+ $('nowBand').style.left=columns[hour]/20.48+'%';
+ centerHour()
+ }
+ const trip=$('trip');
+ trip.hidden=!partyLoaded||position===selected;
+ if(trip.hidden)return;
+ const path=route(position,selected),hours=path.reduce((sum,id)=>sum+fields[id].cost,0),eta=t+60*hours;
+ trip.textContent=[position,...path].join(' → ')+'\n'+path.length*5+' km · '+hours+(hours===1?' time':' timer')+' · Fremme '+(eta>=1440?'i morgen ':'')+'kl. '+hhmm(eta);
+}
+async function setTime(value,delta){
+ if(!ready||!admin||!partyLoaded||setting)return;
+ const n=session,ref=F.doc(db,'hex','C3');
+ setting=true;$('clockMsg').textContent='Gemmer …';
+ try{
+ const saved=await F.runTransaction(db,async tx=>{
+ const d=(await tx.get(ref)).data()||{name:'',note:'',rev:0,status:stored[0]};
+ const note=withHour(d.note,delta?minutes(d.note)+delta:value);
+ if(note.length>6000)throw Error('length');
+ const next={...d,note,rev:d.rev+1};
+ tx.set(ref,next);return next
+ });
+ if(n===session){mergeHex('C3',saved);$('clockMsg').textContent='';draw()}
+ }catch(e){if(n===session)$('clockMsg').textContent=e.message==='length'?'Der mangler plads i C3-noten.':'Tiden blev ikke gemt. Tjek forbindelsen.'}
+ finally{if(n===session)setting=false}
+}
+$('setHour').onsubmit=e=>{
+ e.preventDefault();
+ const value=$('timeInput').valueAsNumber/60000;
+ if(Number.isInteger(value)&&value>=0&&value<1440)setTime(value,0)
+};
+$('halfHour').onclick=()=>setTime(null,30);
+$('oneHour').onclick=()=>setTime(null,60);
+window.addEventListener('resize',centerHour);
+
 function draw(){
+ showTime();
  showParty();
  showNames();
  const r=record(selected),priv=secret[selected];
@@ -289,7 +391,7 @@ function draw(){
  $('explore').hidden=!dark;
  controls.forEach((key,i)=>{$(key).setAttribute('aria-pressed',r.status===levels[i]);$(key).disabled=pending.has(selected)||!dark});
  $('exploreMsg').textContent=!dark?'':pending.has(selected)?'Gemmer …':reports.get(selected)||'';
- $('memo').textContent=r.note||'Ingen fælles noter endnu.';
+ $('memo').textContent=(selected==='C3'?journalText(r.note):r.note)||'Ingen fælles noter endnu.';
  $('party').textContent=partyLoaded?'Gruppens position · '+position:'Gruppens position · …';
  $('move').disabled=!ready||!partyLoaded||position===selected;$('edit').disabled=!ready;
  $('private').hidden=$('admin').hidden=!dark;$('toggle').hidden=!admin;
@@ -323,10 +425,10 @@ function edit(id,dm=false){
  if(!ready||dm&&!dark)return;
  selected=id;draw();
  const r=(dm?secret:shared)[id]||{};
- editing={id,dm,rev:r.rev||0,quest:dm&&hasQuest(r.note)};
+ editing={id,dm,rev:r.rev||0,original:r,quest:dm&&hasQuest(r.note)};
  $('placeLabel').textContent=dm?'Privat navn':'Gruppens eget navn';
- $('note').maxLength=editing.quest?5992:6000;
- $('place').value=r.name||'';$('note').value=dm?plainNote(r.note):r.note||'';
+ $('note').maxLength=editing.quest?5992:!dm&&id==='C3'?5979:6000;
+ $('place').value=r.name||'';$('note').value=dm?plainNote(r.note):id==='C3'?journalText(r.note):r.note||'';
  $('kind').textContent=dm?'Privat · kun for DM':'Fælles · alle spillere kan læse';
  $('heading').textContent=id+' · '+names[fields[id].type];
  $('problem').textContent='';$('box').showModal()
@@ -347,7 +449,13 @@ $('form').onsubmit=async e=>{
  await F.runTransaction(db,async tx=>{
  const old=await tx.get(ref);
  if(!dm)data.status=old.data()?.status||stored[0];
- if((old.data()?.rev||0)!==rev)throw Error('conflict');
+ const prior=old.data();
+ if(!dm&&id==='C3'&&prior){
+ const orig=editing.original;
+ if(prior.rev!==rev&&(prior.name!==(orig.name||'')||journalText(prior.note)!==journalText(orig.note)))throw Error('conflict');
+ data.rev=prior.rev+1;
+ data.note=stamp.test(prior.note)?withHour($('note').value.trim(),minutes(prior.note)):$('note').value.trim()
+ }else if((prior?.rev||0)!==rev)throw Error('conflict');
  tx.set(ref,data)
  });
  if(editing?.id===id&&editing.dm===dm)$('box').close()
@@ -373,6 +481,7 @@ $('file').onchange=async e=>{
  }catch{$('report').textContent='Kontrollér filen og forbindelsen.'}
 };
 function reset(){
+ setting=false;shownTime=-1;$('clockMsg').textContent='';
  pending.clear();reports.clear();atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=admin=dark=false;shared={};secret={};partyLoaded=false;position='C3';
  $('box').close();$('form').reset();$('file').value='';$('uid').value='';$('result').textContent='';$('report').textContent='';draw()
 }
