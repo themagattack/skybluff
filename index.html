@@ -271,10 +271,10 @@ const heroes=[
 // Side-scrolling pixel rig. The wheel angle follows ground distance.
 function wheel(x){
  return `<g transform="translate(${x} 32)"><g id="rim${x}">
- <circle r="7" fill="#341f31" stroke="#241428" stroke-width="2"/>
- <circle r="6" fill="#584052" stroke="#d48542" stroke-width="2"/>
- <path d="M-5 0H5M0 -5V5M-4 -4L4 4M-4 4L4 -4" stroke="#eeb461" stroke-width="1.5"/>
- <circle r="2" fill="#ffda79" stroke="#391e2c"/></g></g>`
+ <circle r="7" fill="#402625" stroke="#241428" stroke-width="2"/>
+ <circle r="6" fill="#54322b" stroke="#a35e32" stroke-width="2"/>
+ <path d="M-5 0H5M0 -5V5M-4 -4L4 4M-4 4L4 -4" stroke="#e5a564" stroke-width="1.5"/>
+ <circle r="2" fill="#bf8853" stroke="#391e2c"/></g></g>`
 }
 function horseLeg(x,i){
  return `<g id="leg${i}"><path d="M${x-2} 24h5v5h-1v6h1v2h2v3h-7v-4h1v-5h-1z" fill="#28162a"/>
@@ -285,15 +285,28 @@ const rig=`<g id="coach" display="none" transform="translate(-42 -19)" shape-ren
 <path fill="#29182a" d="M2 25h46v3H2zM31 19h11v9H31z"/>
 <path stroke="#b86938" stroke-width="2" d="M32 25h33"/>
 <g id="cabin">
-<path fill="#24152a" d="M2 8h2V5h4V3h5V1h12v2h6v2h4v3h2v4h-3v14h-3v5H7v-4H4V12H2z"/>
-<path fill="#304678" d="M5 8h3V6h5V4h12v2h5v2h4v2H5zM6 12h26v14H6z"/>
-<path fill="#617bbe" d="M9 7h5V5h10v2H13v2H9z"/>
-<path fill="#e09945" d="M3 9h33v2H3zM6 21h26v2H6zM14 11h1v18h-1zM24 11h1v18h-1zM14 28h11v2H14z"/>
-<path fill="#ffe18b" d="M4 9h29v1H4zM7 12h6v8H7zM16 12h7v8h-7zM26 12h5v8h-5zM18 24h3v2h-3z"/>
-<path fill="#a5343e" d="M7 12h5v2h-2v3H9v3H7zM16 12h7v2h-2v1h-3v-1h-2zM26 12h5v8h-2v-4h-1v-2h-2z"/>
-<path fill="#fff3ba" d="M17 16h2v3h-2zM10 17h2v2h-2zM26 16h2v3h-2z"/>
-<path fill="#28172a" d="M34 20h3v-5h-1v-4h-2V9h2V6h6v4h2v2h-2v4h3v3h-3v4h3v4h-7v-4h-4z"/>
-<path fill="#dca065" d="M37 12h4v3h-4zM36 9h6v1h-6z"/><path fill="#9571a7" d="M38 16h2v2h2v2h-5v-2h1z"/>
+<!-- Canvas hood and timber bed -->
+<path fill="#321e23" d="M1 21V10h2V6h3V4h4V2h13v2h4v3h2v4h2v10h6v8H2v-8z"/>
+<path fill="#d2a165" d="M3 20v-9h2V7h3V5h14v2h3v13z"/>
+<path fill="#fff1c9" d="M3 18v-7h2V8h3V6h3V4h11v2h-4v3h-2v9z"/>
+<path fill="#ecd09a" d="M12 18v-8h2V7h2V5h5v2h-2v3h-1v8z"/>
+<path fill="#966442" d="M8 19v-9h1V7h2V5h2v2h-2v3h-1v9z"/>
+<path fill="#47282a" d="M18 20v-9h2V8h2V6h2v2h2v3h2v9z"/>
+<path fill="#895033" d="M20 20v-5h2v-3h3v8z"/>
+<path fill="#a1532e" d="M3 21h32v6H3z"/>
+<path fill="#e69f56" d="M3 20h31v2H3zM4 24h28v1H4z"/>
+<path fill="#643226" d="M4 19h2v8H4zM17 19h2v8h-2z"/>
+<!-- Bench, seated driver and boots -->
+<path fill="#271925" d="M29 12h10v5h5v6h2v3h-7v-5h-9z"/>
+<path fill="#74813c" d="M30 13h8v5h-8z"/>
+<path fill="#77412f" d="M36 19h6v4h-2v-2h-4z"/>
+<g transform="translate(35 -2) scale(.30) translate(-362 -48)">
+<clipPath id="driverCrop"><rect x="323" y="46" width="79" height="66"/></clipPath>
+<use href="#heroes" clip-path="url(#driverCrop)"/>
+</g>
+<path fill="#2a1923" d="M29 14h6v2h4v-1h5v5h-3v1h-9v-2h-3z"/>
+<path fill="#929743" d="M30 15h4v2h4v2h-5v-2h-3z"/>
+<path fill="#ffbc85" d="M40 16h3v3h-3z"/>
 </g>
 ${wheel(9)}${wheel(30)}
 ${horseLeg(55,0)}${horseLeg(69,1)}${horseLeg(51,2)}${horseLeg(66,3)}
@@ -304,11 +317,13 @@ ${horseLeg(55,0)}${horseLeg(69,1)}${horseLeg(51,2)}${horseLeg(66,3)}
 <path fill="#612c34" d="M65 19v-4h3v-3h3v-2h3v3h-2v2h-2v2h-2v2zM44 23h2v-3h4v2h-3v3h-3z"/>
 <path fill="#fce4b5" d="M78 12h1v3h2v3h-2v-2h-1zM77 19h5v3h-4z"/>
 <path fill="#271628" d="M75 13h2v2h-2zM80 19h2v1h-2zM72 12h2v5h3v2h-5zM63 18h3v9h-3zM54 18h8v8h-8z"/>
-<path fill="#345288" d="M55 19h6v6h-6z"/><path fill="#ffcf66" d="M55 23h6v2h-6zM64 21h2v3h-2zM73 16h2v2h-2z"/>
-</g><path fill="none" d="M43 18l7 4h15l9-4" stroke="#3b1a25" stroke-width="1.3"/>
+<path fill="#99482b" d="M55 19h6v6h-6z"/><path fill="#f2c07c" d="M55 23h6v2h-6zM64 21h2v3h-2zM73 16h2v2h-2z"/>
+<path fill="#241322" d="M75 13h2v2h-2z"/></g><path id="reins" fill="none" d="M42 18 Q59 23 74 18" stroke="#3b1a25" stroke-width="1.3"/>
 </g>`;
 function drive(time,distance){
  const phase=distance*Math.PI/12;
+ const bounce=time?Math.round(.7*Math.sin(phase*2)):0, lift=time?Math.round(1.4*Math.abs(Math.sin(phase))):0;
+ $('reins').setAttribute('d','M42 '+(18+bounce)+' Q59 23 74 '+(18-lift));
  for(const x of [9,30])$('rim'+x).setAttribute('transform',`rotate(${distance*180/(7*Math.PI)})`);
  $('cabin').setAttribute('transform',`translate(0 ${time?Math.round(.7*Math.sin(phase*2)):0})`);
  $('pony').setAttribute('transform',`translate(0 ${time?-Math.round(1.4*Math.abs(Math.sin(phase))):0})`);
