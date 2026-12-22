@@ -198,7 +198,7 @@ const landscapes=[
 'Her fortsætter skoven syd for floden.'
 ];
 
-let shared={},secret={},position='C3',dark=false,ready=false,admin=false,editing,db,F,user,stops=[],session=0;
+let shared={},secret={},position='C3',dark=false,ready=false,readReady=false,admin=false,editing,db,F,user,stops=[],session=0;
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const levels=['Uudforsket','Delvist udforsket','Fuldt udforsket'];
 const stored=['Uudforsket','Besøgt','Udforsket'];
@@ -582,7 +582,7 @@ function collectPeople(){
  return pub.map(x=>({pub:x,priv:extras.get(x.row.id),p:x.row})).concat(priv.filter(x=>x.row.hidden&&!pub.some(y=>y.row.id===x.row.id)).map(x=>({priv:x,p:x.row}))).sort((a,b)=>a.p.name.localeCompare(b.p.name,'da'))
 }
 function peopleView(){
- directory=ready?collectPeople():[];
+ directory=readReady?collectPeople():[];
  $('newNpc').disabled=!ready;
  towns('findTown','Alle steder');
  const q=($('findNpc').value||'').trim().toLowerCase(),town=$('findTown').value,bond=$('findBond').value,life=$('findLife').value;
@@ -597,7 +597,7 @@ function peopleView(){
  });
  $('people').innerHTML=cards;
  $('locals').hidden=!local;$('locals').innerHTML=local?'<small>Sidst set her</small><br>'+local:'';
- $('countNpc').textContent=!ready?'Log ind for at åbne persongalleriet.':!directory.length?'Ingen personer endnu. Opret den første, når gruppen møder nogen.':!count?'Ingen personer matcher søgningen.':count+' af '+directory.length+' personer'
+ $('countNpc').textContent=!readReady?'Persongalleriet er ikke indlæst endnu.':!directory.length?(ready?'Ingen personer endnu. Opret den første, når gruppen møder nogen.':'Ingen personer endnu.'):!count?'Ingen personer matcher søgningen.':count+' af '+directory.length+' personer'
 }
 function switchPage(){
  galleryOpen=window.location?.hash==='#persongalleri';
@@ -613,16 +613,18 @@ function resetFilters(){
 }
 function preview(){
  $('previewNpc').innerHTML=portrait({pic:photo,name:$('nName').value||''});
- $('clearPhoto').hidden=!photo;
- $('audience').textContent=$('nHide').checked?'Kun DM kan se profilen.':'Alle i gruppen kan se og redigere profilen.'+(draftNpc?.dm?' Private noter er kun synlige for DM.':'')
+ $('clearPhoto').hidden=!photo||!ready;
+ $('audience').textContent=!ready?'Gæstevisning · log ind for at redigere.':$('nHide').checked?'Kun DM kan se profilen.':'Alle i gruppen kan se og redigere profilen.'+(draftNpc?.dm?' Private noter er kun synlige for DM.':'')
 }
 function openNpc(entry){
- if(!ready)return;
+ if(!ready&&(!readReady||!entry?.pub))return;
  const p=entry?.p||{bond:bonds[0],life:lives[0]};
  draftNpc={...entry,id:entry?p.id:crypto.randomUUID(),dm:dark&&admin};
  $('npcForm').reset();towns('nTown','Ukendt sted');
  for(const [k,id] of Object.entries(fieldNames))$(id).value=p[k]||'';
- $('npcTitle').textContent=entry?'Rediger profil':'Opret NPC';
+ $('npcTitle').textContent=entry?(ready?'Rediger profil':p.name):'Opret NPC';
+ for(const field of Object.values(fieldNames))$(field).disabled=!ready;
+ $('photoNpc').disabled=!ready;$('photoNpc').parentElement.hidden=!ready;$('saveNpc').hidden=!ready;
  $('npcDM').hidden=!draftNpc.dm;
  $('nHide').checked=draftNpc.dm&&!entry?.pub;
  $('nDM').value=draftNpc.dm?entry?.priv?.row.privateText||'':'';
@@ -903,7 +905,7 @@ function reset(){
  resetBatch();
  closeNpc();
  switching=false;$('rideMsg').textContent='';setting=false;shownTime=-1;$('clockMsg').textContent='';
- pending.clear();reports.clear();atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=admin=dark=false;shared={};secret={};partyLoaded=false;position='C3';
+ pending.clear();reports.clear();atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=readReady=admin=dark=false;shared={};secret={};partyLoaded=false;position='C3';
  $('box').close();$('form').reset();$('file').value='';$('uid').value='';$('result').textContent='';$('report').textContent='';draw()
 }
 async function connect(){
@@ -914,45 +916,61 @@ async function connect(){
  F=store;const instance=app.initializeApp(config),auth=A.getAuth(instance);db=F.getFirestore(instance);
  $('login').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(err=>tell('Login mislykkedes · '+err.code));
  $('logout').onclick=()=>A.signOut(auth);
- A.onAuthStateChanged(auth,u=>{
+ function begin(u){
  reset();user=u;$('login').hidden=!!u;$('logout').hidden=!u;
- if(!u)return tell('Log ind for at åbne gruppens journal.');
- tell('Kontrollerer adgang …');const n=session;
- function fail(){if(n===session){reset();tell('Adgang afvist eller afbrudt. Tjek Firebase-reglerne og genindlæs. UID · '+u.uid)}}
- stops.push(F.onSnapshot(F.doc(db,'members',u.uid),snap=>{
- if(n!==session)return;
- if(ready&&(!snap.exists()||admin!==(snap.data().role==='dm')))return fail();
- if(!snap.exists())return tell('Send dette UID til din DM · '+u.uid);
- if(ready)return;
- admin=snap.data().role==='dm';ready=true;draw();
- function watch(ref,fn){stops.push(F.onSnapshot(ref,{includeMetadataChanges:true},s=>{if(n!==session)return;fn(s);draw()},fail))}
- const hexes=F.collection(db,'hex');
- let refreshing=false,timer;
- async function reconcile(){
- if(n!==session||document.hidden||refreshing||!navigator.onLine)return;
- refreshing=true;
- try{
- const s=await F.getDocsFromServer(hexes);
- if(n!==session)return;
- mergeSnapshot(s);draw();
- }catch(err){if(n===session&&err.code==='permission-denied')fail()}
- finally{refreshing=false}
+ const n=session;
+ let publicStarted=false,guestMessage=u?'Bed DM om spilleradgang.':'Gæst · log ind for at redigere.';
+ const loaded=new Set(),errors=new Set();
+ function status(){
+  if(n!==session)return;
+  const mode=ready?(admin?'DM':'Spiller'):guestMessage;
+  tell(errors.size?'Fælles data kunne ikke indlæses. '+mode:loaded.size===3?'Forbundet · '+mode:'Henter spillerdata … '+mode)
  }
- function schedule(){clearTimeout(timer);timer=setTimeout(reconcile,250)}
- for(const event of ['focus','online','pageshow'])window.addEventListener(event,schedule);
- document.addEventListener('visibilitychange',schedule);
- stops.push(()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',schedule);for(const event of ['focus','online','pageshow'])window.removeEventListener(event,schedule)});
- watch(hexes,s=>{mergeSnapshot(s);tell((s.metadata.fromCache?'Venter på serveren':'Forbundet')+' · '+(admin?'DM':'Spiller'))});
- watch(F.doc(db,'party','current'),s=>{position=s.data()?.hex||'C3';partyLoaded=true});
- const watchLabels=(path,update)=>stops.push(F.onSnapshot(F.collection(db,path),s=>{
- if(n!==session)return;
- update(Object.fromEntries(s.docs.map(d=>[d.id,d.data().names])));draw()
- },()=>{if(n===session){update({});draw();tell('Stednavne kunne ikke hentes. Genindlæs kortet.')}}));
- watchLabels('placeLabels',v=>shown=v);
- if(admin)watchLabels('placeDrafts',v=>atlas=v);
- if(admin)watch(F.collection(db,'privateHex'),s=>secret=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])))
- },fail))
- })
+ function fail(){if(n===session){reset();tell('Adgang afvist eller afbrudt. Genindlæs siden.'+(u?' UID · '+u.uid:''))}}
+ function watch(ref,fn,onerror=fail){stops.push(F.onSnapshot(ref,{includeMetadataChanges:true},s=>{if(n!==session)return;fn(s);draw()},onerror))}
+ function watchPublic(key,ref,fn){
+  watch(ref,s=>{fn(s);if(!s.metadata.fromCache){loaded.add(key);errors.delete(key)}status()},()=>{if(n===session){errors.add(key);status()}})
+ }
+ function startPublic(){
+  if(publicStarted)return;publicStarted=true;status();
+  const hexes=F.collection(db,'hex');
+  let refreshing=false,timer;
+  async function reconcile(){
+   if(n!==session||document.hidden||refreshing||!navigator.onLine)return;
+   refreshing=true;
+   try{
+    const s=await F.getDocsFromServer(hexes);
+    if(n!==session)return;
+    mergeSnapshot(s);readReady=true;loaded.add('hex');errors.delete('hex');status();draw()
+   }catch(err){if(n===session&&err.code==='permission-denied'){errors.add('hex');status()}}
+   finally{if(n===session)refreshing=false}
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(reconcile,250)}
+  for(const event of ['focus','online','pageshow'])window.addEventListener(event,schedule);
+  document.addEventListener('visibilitychange',schedule);
+  stops.push(()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',schedule);for(const event of ['focus','online','pageshow'])window.removeEventListener(event,schedule)});
+  watchPublic('hex',hexes,s=>{mergeSnapshot(s);if(!s.metadata.fromCache)readReady=true});
+  watchPublic('party',F.doc(db,'party','current'),s=>{position=s.data()?.hex||'C3';partyLoaded=true});
+  watchPublic('labels',F.collection(db,'placeLabels'),s=>{shown=Object.fromEntries(s.docs.map(d=>[d.id,d.data().names]))});
+ }
+ if(!u){startPublic();return}
+ tell('Kontrollerer adgang …');
+ stops.push(F.onSnapshot(F.doc(db,'members',u.uid),snap=>{
+  if(n!==session)return;
+  const role=snap.data()?.role;
+  const member=role==='player'||role==='dm';
+  if(ready&&(!member||admin!==(role==='dm'))){begin(u);return}
+  if(!member){guestMessage='Gæst · send dette UID til din DM for redigering: '+u.uid;startPublic();status();return}
+  if(ready)return;
+  if(publicStarted){begin(u);return}
+  admin=role==='dm';ready=true;startPublic();draw();
+  if(admin){
+   watch(F.collection(db,'placeDrafts'),s=>atlas=Object.fromEntries(s.docs.map(d=>[d.id,d.data().names])));
+   watch(F.collection(db,'privateHex'),s=>secret=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])))
+  }
+ },()=>{if(n===session){guestMessage='Gæst · spilleradgang kunne ikke bekræftes.';startPublic();status()}}))
+ }
+ A.onAuthStateChanged(auth,begin);
 }
 draw();connect().catch(()=>tell('Kunne ikke starte Firebase. Kontrollér config.js og netforbindelsen.'));
 </script></html>
