@@ -1,0 +1,7 @@
+const {JSDOM}=require('jsdom');const fs=require('fs');const assert=require('node:assert/strict');
+const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://themagattack.github.io/skybluff/theatre/',runScripts:'outside-only'});
+const w=dom.window;w.structuredClone=structuredClone;if(!w.CSS)w.CSS={escape:s=>s};else if(!w.CSS.escape)w.CSS.escape=s=>s;
+w.eval(fs.readFileSync('bundle.js','utf8'));
+const q=s=>w.document.querySelector(s),count=s=>w.document.querySelectorAll(s).length,click=s=>q(s).click(),change=(s,v)=>{q(s).value=v;q(s).dispatchEvent(new w.Event('change',{bubbles:true}));};
+assert.equal(count('.puppet'),2);click('[data-select="suska"]');click('#visibility');assert.equal(count('.puppet'),3);click('#focus');assert.equal(count('[data-puppet="suska"].speaking'),1);change('#backdrop','night');assert.equal(count('.bg-night'),1);change('#demoRole','PLAYER');click('[data-select="adventurer"]');click('#claim');assert.equal(count('#flip'),1);click('#flip');assert.equal(q('[data-puppet="adventurer"]').style.getPropertyValue('--f'),'-1');click('[data-select="flazzle"]');assert.equal(count('#visibility'),0);change('#demoRole','GM');click('#end');assert.equal(count('.inactive-message'),1);click('#start');assert.equal(count('.puppet'),3);click('#controls');assert.equal(count('.control-panel'),0);click('#controls');assert.equal(count('.control-panel'),1);
+console.log('PASS: standalone DOM interactions');dom.window.close();
