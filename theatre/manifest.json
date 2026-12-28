@@ -1,8 +1,8 @@
 {
   "name": "Skybluff Theatre",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "manifest_version": 1,
-  "description": "A synchronized visual-novel roleplay overlay for your Owlbear Rodeo room.",
+  "description": "Screen-anchored roleplay puppets over your playable Owlbear scene.",
   "author": "Skybluff",
   "icon": "https://themagattack.github.io/skybluff/theatre/icon.svg",
   "homepage_url": "https://themagattack.github.io/skybluff/theatre/",
@@ -12,6 +12,6 @@
     "icon": "https://themagattack.github.io/skybluff/theatre/icon.svg",
     "popover": "https://themagattack.github.io/skybluff/theatre/?view=panel",
     "width": 340,
-    "height": 270
+    "height": 680
   }
 }

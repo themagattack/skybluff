@@ -3,7 +3,7 @@ export const CHANNEL='dk.skybluff.theatre/command';
 export const MODAL='dk.skybluff.theatre/stage';
 export const BACKDROPS={tavern:'The Tipsy Squire',night:'The Tipsy Squire · Night',map:'Current battlemap'};
 const base=(id,name,type,sprite,x,visible=true)=>({id,name,type,sprite,image:'',owner:'',x,y:5,scale:1,flip:false,visible});
-export function defaults(){return {v:1,active:false,revision:0,backdrop:'tavern',focus:'',cast:[base('flazzle','Flazzle','npc',0,72),base('adventurer','Adventurer','pc',1,32),base('suska','Suska','npc',2,52,false)]};}
+export function defaults(){return {v:1,active:false,revision:0,backdrop:'map',focus:'',cast:[base('flazzle','Flazzle','npc',0,82),base('adventurer','Adventurer','pc',1,18),base('suska','Suska','npc',2,52,false)]};}
 export function parseState(meta){const s=meta?.[KEY];return s?.v===1&&Array.isArray(s.cast)?s:defaults();}
 export function canControl(p,actor){return !!p&&(actor.role==='GM'||(p.type==='pc'&&p.owner===actor.id));}
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));

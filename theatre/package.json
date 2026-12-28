@@ -1,11 +1,11 @@
 {
   "name": "skybluff-theatre",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "build": "esbuild src/main.mjs --bundle --minify --target=es2022 --legal-comments=inline --outfile=bundle.js",
-    "test": "node --test test-state.mjs && node test-ui.cjs"
+    "test": "node --test test-state.mjs && node test-ui.cjs && node test-overlay.cjs"
   },
   "keywords": [],
   "author": "",
