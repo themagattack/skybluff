@@ -10,8 +10,14 @@ export function placement(p,asset,view){
  const s=worldHeight/asset.height;
  return {position:{x:view.origin.x+screenX*pxPerWorldX,y:view.origin.y+screenY*pxPerWorldY},scale:{x:p.flip?-s:s,y:s}};
 }
+const BUILTIN_ART=[
+ {file:'flazzle.webp',width:806,height:1200},
+ {file:'sprite-1.webp',width:512,height:1024},
+ {file:'suska.webp',width:1007,height:1200}
+];
 export function builtinAsset(p,base){
- return {url:new URL('puppets/sprite-'+([0,1,2].includes(p.sprite)?p.sprite:1)+'.webp',base).href,width:512,height:1024,mime:'image/webp'};
+ const info=BUILTIN_ART[p.sprite]||BUILTIN_ART[1];
+ return {url:new URL('puppets/'+info.file,base).href,width:info.width,height:info.height,mime:'image/webp'};
 }
 function mimeFor(url){const path=new URL(url).pathname.toLowerCase();return path.endsWith('.webp')?'image/webp':path.endsWith('.jpg')||path.endsWith('.jpeg')?'image/jpeg':path.endsWith('.gif')?'image/gif':'image/png';}
 export async function resolveAsset(p,base){

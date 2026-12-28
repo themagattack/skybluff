@@ -1,16 +1,16 @@
 {
   "name": "Skybluff Theatre",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "manifest_version": 1,
   "description": "Non-selectable, native scene puppets over a playable Owlbear map.",
   "author": "Skybluff",
   "icon": "https://themagattack.github.io/skybluff/theatre/icon.svg",
   "homepage_url": "https://themagattack.github.io/skybluff/theatre/",
-  "background_url": "https://themagattack.github.io/skybluff/theatre/?view=background&v=0.3.0",
+  "background_url": "https://themagattack.github.io/skybluff/theatre/?view=background&v=0.3.1",
   "action": {
     "title": "Skybluff Theatre",
     "icon": "https://themagattack.github.io/skybluff/theatre/icon.svg",
-    "popover": "https://themagattack.github.io/skybluff/theatre/?view=panel&v=0.3.0",
+    "popover": "https://themagattack.github.io/skybluff/theatre/?view=panel&v=0.3.1",
     "width": 340,
     "height": 680
   }

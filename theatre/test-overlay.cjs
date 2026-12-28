@@ -1,6 +1,9 @@
 const {JSDOM}=require('jsdom');const esbuild=require('esbuild');const fs=require('fs');const assert=require('node:assert/strict');
 (async()=>{
  const {defaults,KEY}=await import('./src/state.mjs');
+ const {builtinAsset}=await import('./src/native-layer.mjs');
+ const base='https://themagattack.github.io/skybluff/theatre/';
+ for(const [sprite,file,width,height] of [[0,'flazzle.webp',806,1200],[1,'sprite-1.webp',512,1024],[2,'suska.webp',1007,1200]]){const a=builtinAsset({sprite},base);assert.equal(a.url,base+'puppets/'+file);assert.equal(a.width,width);assert.equal(a.height,height);assert.ok(fs.existsSync('puppets/'+file));}
  const bundle=(await esbuild.build({entryPoints:['src/main.mjs'],bundle:true,write:false,plugins:[{name:'mock-owlbear',setup(b){b.onResolve({filter:/^@owlbear-rodeo\/sdk$/},()=>({path:'sdk',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'export default window.mockOBR; export const buildImage=window.mockBuilder;',loader:'js'}));}}]})).outputFiles[0].text;
  const metadata={[KEY]:{...defaults(),active:true}};
  const html=fs.readFileSync('index.html','utf8');const opens=[];const closes=[];let counter=0;
@@ -13,7 +16,8 @@ const {JSDOM}=require('jsdom');const esbuild=require('esbuild');const fs=require
   w.eval(bundle);await new Promise(r=>setTimeout(r,50));return {dom,w,callbacks,items,channels,setCamera:x=>cameraX=x};
  }
  const bg=await setup('background');assert.equal(opens.length,0);assert.equal(closes.length,1);assert.equal(bg.items.size,2);
- for(const i of bg.items.values()){assert.equal(i.locked,true);assert.equal(i.disableHit,true);assert.equal(i.layer,'POINTER');assert.match(i.image.url,/puppets\/sprite-/);}
+ for(const i of bg.items.values()){assert.equal(i.locked,true);assert.equal(i.disableHit,true);assert.equal(i.layer,'POINTER');assert.match(i.image.url,/puppets\/(flazzle|sprite-1)\.webp$/);}
+ assert.ok([...bg.items.values()].some(i=>i.name==='Flazzle'&&i.image.url.endsWith('/flazzle.webp')));
  const id=[...bg.items.keys()][0],oldX=bg.items.get(id).position.x;bg.setCamera(180);await new Promise(r=>setTimeout(r,140));assert.equal(bg.items.get(id).position.x,oldX+180);
  bg.channels['dk.skybluff.theatre/local-visibility']({connectionId:'gm1',data:{hidden:true}});await new Promise(r=>setTimeout(r,30));assert.equal(bg.items.size,0);
  bg.channels['dk.skybluff.theatre/local-visibility']({connectionId:'gm1',data:{hidden:false}});await new Promise(r=>setTimeout(r,30));assert.equal(bg.items.size,2);

@@ -1,5 +1,5 @@
 import OBR, {buildImage} from '@owlbear-rodeo/sdk';
-import {createNativeLayer, LOCAL_CHANNEL} from './native-layer.mjs';
+import {createNativeLayer, LOCAL_CHANNEL, builtinAsset} from './native-layer.mjs';
 import { KEY, CHANNEL, MODAL, defaults, parseState, reduce, canControl } from './state.mjs';
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -65,7 +65,7 @@ async function background(){
 function panelContents(){
  const p=state.cast.find(x=>x.id===selected);
  const manager=state.active||actor.role==='GM';
- return '<section class="panel"><div class="panel-head"><img src="icon.svg" alt=""><div><h1>Skybluff Theatre</h1><p>Live scene puppets · v0.3</p></div></div><div class="panel-state"><span class="dot '+(state.active?'live':'')+'"></span>'+(state.active?'Puppets visible · map interactive':'Battlemap mode')+'</div><div class="panel-buttons">'+(actor.role==='GM'?'<button class="primary" id="toggle">'+(state.active?'End roleplay for everyone':'Start roleplay for everyone')+'</button>':'')+(state.active?'<div class="button-grid"><button id="join">Show locally</button><button id="hideLocal">Hide locally</button></div>':actor.role==='PLAYER'?'<p class="muted">Your GM will open the theatre when it is time to roleplay.</p>':'<p class="muted">Prepare your cast, then start roleplay. Your existing map remains visible and playable.</p>')+'</div>'+
+ return '<section class="panel"><div class="panel-head"><img src="icon.svg" alt=""><div><h1>Skybluff Theatre</h1><p>Live scene puppets · v0.3.1</p></div></div><div class="panel-state"><span class="dot '+(state.active?'live':'')+'"></span>'+(state.active?'Puppets visible · map interactive':'Battlemap mode')+'</div><div class="panel-buttons">'+(actor.role==='GM'?'<button class="primary" id="toggle">'+(state.active?'End roleplay for everyone':'Start roleplay for everyone')+'</button>':'')+(state.active?'<div class="button-grid"><button id="join">Show locally</button><button id="hideLocal">Hide locally</button></div>':actor.role==='PLAYER'?'<p class="muted">Your GM will open the theatre when it is time to roleplay.</p>':'<p class="muted">Prepare your cast, then start roleplay. Your existing map remains visible and playable.</p>')+'</div>'+
  (manager?'<div class="manager"><div class="control-head"><h2>Cast</h2><span>'+state.cast.filter(x=>x.visible).length+' ready</span></div><div class="cast-list">'+state.cast.map(castHTML).join('')+'</div><div class="details">'+formHTML(p)+'</div>'+
  (actor.role==='GM'?'<details class="add"><summary>Add puppet</summary><form id="addForm" class="edit-form"><label>Name<input name="name" required maxlength="40" placeholder="Character name"></label><label>Type<select name="kind"><option value="npc">NPC</option><option value="pc">Player character</option></select></label><label>Transparent image URL (HTTPS)<input name="image" type="url" maxlength="500" placeholder="Optional"></label><button class="primary" type="submit">Add to cast</button></form></details><div class="panel-footer"><button id="clear" class="quiet">Clear highlight</button><button id="reset" class="quiet">Reset cast</button></div>':'')+'<p class="hint">Use the position controls to move puppets. Click the map outside this panel to pan or move tokens.</p></div>':'')+'<p id="status" role="status">'+escape(status)+'</p></section>';
 }
@@ -78,8 +78,10 @@ function panel(){
  // Resizes the old manifest's short action panel after an extension update.
  OBR.action.setHeight(state.active||actor.role==='GM'?680:270).catch(()=>{});
 }
-function art(p,cls=''){return p.image?'<span class="art '+cls+'"><img alt="" src="'+escape(p.image)+'"></span>':'<span class="art sprite sprite-'+p.sprite+' '+cls+'"></span>';}
-function puppetHTML(p){return '<div class="puppet passive '+(state.focus===p.id?'speaking ':'')+(state.focus&&state.focus!==p.id?'dimmed ':'')+'" data-puppet="'+escape(p.id)+'" style="--x:'+p.x+'%;--y:'+p.y+'%;--s:'+p.scale+';--f:'+(p.flip?-1:1)+'" aria-label="'+escape(p.name)+'">'+art(p)+'<span class="nameplate">'+escape(p.name)+'</span></div>';}
+const artBase=new URL('./',location.href);
+function art(p,cls=''){const url=p.image||builtinAsset(p,artBase).url;return '<span class="art '+cls+'"><img alt="" src="'+escape(url)+'"></span>';}
+function artRatio(p){const a=builtinAsset(p,artBase);return p.image?0.75:a.width/a.height;}
+function puppetHTML(p){return '<div class="puppet passive '+(state.focus===p.id?'speaking ':'')+(state.focus&&state.focus!==p.id?'dimmed ':'')+'" data-puppet="'+escape(p.id)+'" style="--x:'+p.x+'%;--y:'+p.y+'%;--s:'+p.scale+';--ratio:'+artRatio(p)+';--f:'+(p.flip?-1:1)+'" aria-label="'+escape(p.name)+'">'+art(p)+'<span class="nameplate">'+escape(p.name)+'</span></div>';}
 function castHTML(p){const mine=canControl(p,actor),free=p.type==='pc'&&!p.owner;return '<button class="cast-row '+(p.id===selected?'chosen':'')+'" data-select="'+escape(p.id)+'">'+art(p,'thumbnail')+'<span><strong>'+escape(p.name)+'</strong><small>'+(p.type==='npc'?'NPC':mine?'Your control':free?'Unclaimed':'Player-controlled')+'</small></span><i class="cast-dot '+(p.visible?'present':'')+'" title="'+(p.visible?'On stage':'Off stage')+'"></i></button>';}
 function formHTML(p){
  if(!p)return '<p class="muted">Select a puppet to manage it.</p>';

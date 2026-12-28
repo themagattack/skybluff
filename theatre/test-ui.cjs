@@ -5,10 +5,12 @@ const css=w.document.createElement('style');css.textContent=fs.readFileSync('sty
 w.eval(fs.readFileSync('bundle.js','utf8'));
 const q=s=>w.document.querySelector(s),count=s=>w.document.querySelectorAll(s).length,click=s=>q(s).click(),change=(s,v)=>{q(s).value=v;q(s).dispatchEvent(new w.Event('change',{bubbles:true}));};
 assert.equal(count('.puppet'),2);
+assert.match(q('[data-puppet="flazzle"] img').src,/puppets\/flazzle\.webp$/);
 assert.equal(w.getComputedStyle(q('.live-layer')).pointerEvents,'none');
 assert.equal(w.getComputedStyle(q('.puppet')).pointerEvents,'none');
 assert.equal(count('.live-layer button'),0);
 click('[data-select="suska"]');click('#visibility');assert.equal(count('.puppet'),3);
+assert.match(q('[data-puppet="suska"] img').src,/puppets\/suska\.webp$/);
 click('#focus');assert.equal(count('[data-puppet="suska"].speaking'),1);
 click('[data-pos="82"]');assert.equal(q('[data-puppet="suska"]').style.getPropertyValue('--x'),'82%');
 change('#posY','20');assert.equal(q('[data-puppet="suska"]').style.getPropertyValue('--y'),'20%');
