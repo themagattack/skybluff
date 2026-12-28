@@ -1,0 +1,16 @@
+{
+  "name": "Skybluff Map",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "Åbn det eksisterende Skybluff-kort direkte i Owlbear Rodeo.",
+  "author": "Magnus Jacobsen",
+  "homepage_url": "https://themagattack.github.io/skybluff/",
+  "icon": "/skybluff/owlbear/icon.svg",
+  "action": {
+    "title": "Skybluff",
+    "icon": "/skybluff/owlbear/icon.svg",
+    "popover": "/skybluff/index.html",
+    "width": 1100,
+    "height": 800
+  }
+}
