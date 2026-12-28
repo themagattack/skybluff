@@ -1,4 +1,5 @@
-import OBR from '@owlbear-rodeo/sdk';
+import OBR, {buildImage} from '@owlbear-rodeo/sdk';
+import {createNativeLayer, LOCAL_CHANNEL} from './native-layer.mjs';
 import { KEY, CHANNEL, MODAL, defaults, parseState, reduce, canControl } from './state.mjs';
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -6,14 +7,11 @@ const app=$('#app');
 const requestedView=new URLSearchParams(location.search).get('view');
 const embedded=OBR.isAvailable;
 const view=embedded?(requestedView||'panel'):'demo';
-const stageUrl=new URL('?view=stage',location.href);stageUrl.searchParams.delete('obrref');
-const modalOptions={id:MODAL,url:stageUrl.href,fullScreen:true,hideBackdrop:true,hidePaper:true,disablePointerEvents:true};
 const DEMOKEY='skybluff-theatre-demo-v1';
 let state=defaults(),actor={id:'demo-gm',name:'Demo GM',role:'GM'},party=[],selected='adventurer',controls=true,editing=false,status='',panelScroll=0,localHidden=false;
 let demoCamera={x:0,y:0,zoom:1},demoTokens=[{id:'one',x:44,y:53,label:'A'},{id:'two',x:57,y:61,label:'B'},{id:'three',x:62,y:42,label:'C'}];
 const escape=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function error(e){console.error(e);status='Could not complete the action. Try again.';const n=$('#status');if(n)n.textContent=status;}
-function openStage(){return OBR.modal.open(modalOptions);}
 function send(command){
  if(!embedded){const wasActive=state.active;state=reduce(state,command,actor);if(wasActive!==state.active)localHidden=false;try{localStorage.setItem(DEMOKEY,JSON.stringify(state));}catch{}render();return;}
  // The background iframe is the single room-state writer.
@@ -24,17 +22,23 @@ function update(patch){return send({type:'update',id:selected,patch});}
 function onState(metadata){const previous=state.active;state=parseState(metadata);if(previous!==state.active)localHidden=false;render();}
 async function background(){
  app.replaceChildren();
- let currentActive=null,modalQueue=Promise.resolve(),commandQueue=Promise.resolve();
+ // Remove a legacy v0.2 modal on every reload, even if roleplay is active.
+ // This restores the host toolbar and map before displaying native artwork.
+ await OBR.modal.close(MODAL).catch(()=>{});
+ let currentActive=null,commandQueue=Promise.resolve();
  let me={id:await OBR.player.getId(),role:await OBR.player.getRole(),connectionId:await OBR.player.getConnectionId()};
+ const renderer=createNativeLayer(OBR,buildImage,{base:new URL('./',location.href),onError:e=>{console.error(e);OBR.notification.show('Theatre: '+String(e.message||e).slice(0,120)).catch(()=>{});}});
+ await renderer.init();
  function reconcile(meta){
-  const next=parseState(meta).active;
-  if(next===currentActive)return;currentActive=next;
-  modalQueue=modalQueue.catch(console.error).then(async()=>{
-   if(next){await openStage();await OBR.action.setBadgeText('ON');}
-   else {await OBR.modal.close(MODAL).catch(()=>{});await OBR.action.setBadgeText(undefined);}
-  }).catch(console.error);
+  const next=parseState(meta);renderer.setState(next);
+  if(next.active===currentActive)return;currentActive=next.active;
+  OBR.action.setBadgeText(next.active?'ON':undefined).catch(console.error);
  }
  OBR.room.onMetadataChange(reconcile);
+ OBR.broadcast.onMessage(LOCAL_CHANNEL,event=>{
+  if(event.connectionId===me.connectionId&&typeof event.data?.hidden==='boolean')renderer.setHidden(event.data.hidden);
+ });
+ window.addEventListener('pagehide',()=>renderer.dispose());
  OBR.broadcast.onMessage(CHANNEL,event=>{
   commandQueue=commandQueue.catch(console.error).then(async()=>{
    if(await OBR.player.getRole()!=='GM')return;
@@ -61,7 +65,7 @@ async function background(){
 function panelContents(){
  const p=state.cast.find(x=>x.id===selected);
  const manager=state.active||actor.role==='GM';
- return '<section class="panel"><div class="panel-head"><img src="icon.svg" alt=""><div><h1>Skybluff Theatre</h1><p>Live scene overlay · v0.2</p></div></div><div class="panel-state"><span class="dot '+(state.active?'live':'')+'"></span>'+(state.active?'Puppets visible · map interactive':'Battlemap mode')+'</div><div class="panel-buttons">'+(actor.role==='GM'?'<button class="primary" id="toggle">'+(state.active?'End roleplay for everyone':'Start roleplay for everyone')+'</button>':'')+(state.active?'<div class="button-grid"><button id="join">Show locally</button><button id="hideLocal">Hide locally</button></div>':actor.role==='PLAYER'?'<p class="muted">Your GM will open the theatre when it is time to roleplay.</p>':'<p class="muted">Prepare your cast, then start roleplay. Your existing map remains visible and playable.</p>')+'</div>'+
+ return '<section class="panel"><div class="panel-head"><img src="icon.svg" alt=""><div><h1>Skybluff Theatre</h1><p>Live scene puppets · v0.3</p></div></div><div class="panel-state"><span class="dot '+(state.active?'live':'')+'"></span>'+(state.active?'Puppets visible · map interactive':'Battlemap mode')+'</div><div class="panel-buttons">'+(actor.role==='GM'?'<button class="primary" id="toggle">'+(state.active?'End roleplay for everyone':'Start roleplay for everyone')+'</button>':'')+(state.active?'<div class="button-grid"><button id="join">Show locally</button><button id="hideLocal">Hide locally</button></div>':actor.role==='PLAYER'?'<p class="muted">Your GM will open the theatre when it is time to roleplay.</p>':'<p class="muted">Prepare your cast, then start roleplay. Your existing map remains visible and playable.</p>')+'</div>'+
  (manager?'<div class="manager"><div class="control-head"><h2>Cast</h2><span>'+state.cast.filter(x=>x.visible).length+' ready</span></div><div class="cast-list">'+state.cast.map(castHTML).join('')+'</div><div class="details">'+formHTML(p)+'</div>'+
  (actor.role==='GM'?'<details class="add"><summary>Add puppet</summary><form id="addForm" class="edit-form"><label>Name<input name="name" required maxlength="40" placeholder="Character name"></label><label>Type<select name="kind"><option value="npc">NPC</option><option value="pc">Player character</option></select></label><label>Transparent image URL (HTTPS)<input name="image" type="url" maxlength="500" placeholder="Optional"></label><button class="primary" type="submit">Add to cast</button></form></details><div class="panel-footer"><button id="clear" class="quiet">Clear highlight</button><button id="reset" class="quiet">Reset cast</button></div>':'')+'<p class="hint">Use the position controls to move puppets. Click the map outside this panel to pan or move tokens.</p></div>':'')+'<p id="status" role="status">'+escape(status)+'</p></section>';
 }
@@ -90,10 +94,8 @@ function overlayHTML(){
  return '<div class="live-layer" aria-label="Roleplaying puppets">'+(state.active&&!localHidden?state.cast.filter(x=>x.visible).map(puppetHTML).join(''):'')+'</div>';
 }
 function stage(){
- // The fullscreen iframe belongs only to the non-interactive visual layer.
- // No background, panel, scrim or clickable elements are rendered in it.
- document.body.className='live-overlay';
- app.innerHTML=overlayHTML();
+ // Legacy stage URLs are deliberately blank. Never recreate the blocking overlay.
+ document.body.className='live-overlay';app.replaceChildren();OBR.modal.close(MODAL).catch(()=>{});
 }
 function demo(){
  document.body.className='demo-mode';
@@ -122,8 +124,8 @@ function demo(){
 }
 function bindControls(p){
  $('#toggle')?.addEventListener('click',()=>command('active',!state.active));
- $('#join')?.addEventListener('click',()=>{if(embedded)openStage().then(()=>{localHidden=false;}).catch(error);else{localHidden=false;render();}});
- $('#hideLocal')?.addEventListener('click',()=>{if(embedded)OBR.modal.close(MODAL).then(()=>{localHidden=true;}).catch(error);else{localHidden=true;render();}});
+ $('#join')?.addEventListener('click',()=>{if(embedded)OBR.broadcast.sendMessage(LOCAL_CHANNEL,{hidden:false},{destination:'LOCAL'}).catch(error);else{localHidden=false;render();}});
+ $('#hideLocal')?.addEventListener('click',()=>{if(embedded)OBR.broadcast.sendMessage(LOCAL_CHANNEL,{hidden:true},{destination:'LOCAL'}).catch(error);else{localHidden=true;render();}});
  document.querySelectorAll('[data-select]').forEach(n=>n.addEventListener('click',()=>{selected=n.dataset.select;editing=false;render();}));
  $('#visibility')?.addEventListener('click',()=>update({visible:!p.visible}));
  $('#flip')?.addEventListener('click',()=>update({flip:!p.flip}));
@@ -151,6 +153,7 @@ function render(){
 }
 async function initialize(){
  if(view==='background'){await background();return;}
+ if(view==='stage'){stage();return;}
  actor={id:await OBR.player.getId(),role:await OBR.player.getRole(),name:await OBR.player.getName()};
  party=await OBR.party.getPlayers();
  OBR.room.onMetadataChange(onState);
