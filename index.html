@@ -36,6 +36,29 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 .clockrow,.legend{background:#fffbef;border:1px solid #c9b894;padding:9px 16px}
 .clockrow{border-radius:12px 12px 0 0;justify-content:space-between}
 #hourText{font-size:21px;font-variant-numeric:tabular-nums}
+#moment{display:grid;justify-items:start;gap:2px}
+#dateButton{display:flex;align-items:center;gap:7px;padding:4px 7px;margin-left:-3px;background:#edf3f3;border-color:#a4b9bb;color:#254d5d;font-size:12px}
+#dateButton:hover{background:#dce9eb}
+#dateButton svg{width:16px;flex:none}
+#calendar{padding:clamp(12px,4vw,24px);width:min(95%,480px)}
+.calRow{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#calendar h2{margin:2px 0 0;font-size:24px}
+#calendar button{padding:9px 10px}
+#calendar .calArrow{width:36px;flex:none;padding:0;font:24px/36px Georgia}
+#calNav{margin:17px 0 6px}
+#calNav input,#calNav select{margin:0;min-width:0;height:39px;color:inherit;padding:5px}
+#calNav input{width:74px;flex:none}
+#calSeason{text-align:center;font:600 13px system-ui;color:#785127}
+#calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:15px 0}
+#calGrid abbr{font:600 12px system-ui;text-decoration:none;padding-bottom:5px;color:#625744}
+#calGrid :is(button,span){font:bold 17px/38px Georgia;padding:0;border:1px solid #ded3b7;border-radius:6px}
+#calGrid [aria-current=date]{background:#235066;color:white;border-color:#235066}
+#calGrid [aria-pressed=true]:not([aria-current]){background:#f8e5bb;border-color:#996627}
+#calSave{background:#18392f;color:#fff4d8}
+#calFooter{flex-wrap:wrap;border-top:1px solid #d6c6a9;padding-top:14px}
+#calMsg{color:#962e1f;font:14px system-ui}
+#calMsg:empty{display:none}
+@media(max-width:380px){#calNav{gap:4px}#calendar h2{font-size:19px}#calNav input{width:63px}#calFooter button{font-size:12px;padding:8px}}
 #clockMsg:empty{display:none}
 #clockMsg{font:13px system-ui;color:#962e1f}
 #setHour input,#setHour button{margin:0;width:auto;padding:6px 9px}
@@ -105,14 +128,31 @@ body.dark header{background:#602e27}button:disabled{opacity:.6;cursor:default}
 .batchLine{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ceb78f;font:14px/1.5 system-ui}.batchLine .portrait{flex:none}#batch{padding:10px 16px;background:#fffbef;border:1px solid #ceb78f;border-radius:10px}#batch label{display:block}</style>
 <header><nav><div><small>Greyhawk &nbsp; / &nbsp; Spillerkort</small><h1>Skybluff</h1></div><div id="sections"><a id="mapNav" href="#kort">Verdenskort</a><a id="peopleNav" href="#persongalleri">Persongalleri</a></div><div id="progress"></div></nav></header>
 <div id="session"><span id="notice">Forbinder til Skybluff …</span><button hidden id="login">Log ind med Google</button><button hidden id="toggle">Vis DM-kort</button><button hidden id="logout">Log ud</button></div><section id="day" aria-label="Tid og rejse">
-<div class="clockrow"><strong id="hourText" aria-live="polite"></strong>
+<div class="clockrow"><div id="moment"><strong id="hourText" aria-live="polite"></strong>
+<button id="dateButton" aria-haspopup="dialog" aria-controls="calendar">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M2 8H18M6 2V6M14 2V6M6 12H9M11 12H14"/></svg>
+<span id="dateText" aria-live="polite"></span></button></div>
 <div id="dial" aria-hidden="true"><div id="track"><img id="rider" src="knight.webp" alt=""></div>
 <div id="tickLabels"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
-<form id="setHour" hidden><input type="time" required id="timeInput" aria-label="Nyt klokkeslæt"><button>Stil uret</button><button type="button" id="halfHour">+30 min</button><button type="button" id="oneHour">+1 t</button></form>
+<form id="setHour" hidden><input type="time" required id="timeInput" aria-label="Nyt klokkeslæt"><button>Stil uret</button><button type="button" id="halfHour">+30 min</button><button type="button" id="oneHour">+1 t</button><button type="button" id="longRest" title="Langt hvil">+8 t</button><button type="button" id="nextDay">+1 dag</button></form>
 <span id="clockMsg" role="status"></span></div>
 <div class="legend"><b>1 felt = 5 km</b><span>Almindeligt terræn · 1 time</span><span>Bakker og bjerge · 2 timer</span>
 <details><summary>Udforskning og hvil</summary>Kort undersøgelse · 30–60 min<br>Grundig søgning · 1–3 timer<br>Kort hvil · 1 time<br>Langt hvil i sikkerhed · 8 timer</details></div>
 </section>
+<dialog id="calendar" aria-labelledby="calendarTitle">
+<div class="calRow"><div><small>Greyhawk · Kalender</small><h2 id="calendarTitle">Kampagnens dato</h2></div>
+<button id="calClose" class="calArrow" aria-label="Luk kalender">×</button></div>
+<div class="calRow" id="calNav">
+<button id="calPrev" class="calArrow" aria-label="Forrige måned eller festuge">‹</button>
+<select id="calMonth" aria-label="Måned eller festuge"></select>
+<input type="number" id="calYear" min="1" max="9999" required aria-label="År (CY)">
+<button id="calNext" class="calArrow" aria-label="Næste måned eller festuge">›</button>
+</div>
+<div id="calSeason" aria-live="polite"></div>
+<div id="calGrid"></div>
+<div class="calRow" id="calFooter"><button id="calCurrent">Til aktuel dato</button><button id="calSave" hidden>Gem dato</button></div>
+<p id="calMsg" role="status"></p>
+</dialog>
 <main id="mapPage"><article><svg viewBox="0 0 540 500" aria-label="Skybluff med 19 felter">
 <defs>
 <g id="tree" fill="#436045"><path d="M0 0V-10M-9-6L-4-16H-7L-3-24H-5L0-36L5-24H3L7-16H4L9-6Z"/><path fill="#263e30" stroke="none" d="M0-34V-6H8L3-16H6L2-24H4Z"/></g>
@@ -512,26 +552,124 @@ function route(start,end){
  }
  }
 }
-// Store a readable time stamp alongside C3's shared journal under the existing Firestore schema.
-const stamp=/(?:^|\n)⏳ Skybluff · ([01]\d|2[0-3]):([0-5]\d)(?: · (Karet|Lejr))?$/;
-const travelMode=note=>({Karet:'coach',Lejr:'camp'}[stamp.exec(note||'')?.[3]]||'walk');
+// Greyhawk's Common Year starts with Needfest. All months and festival weeks start on Starday.
+const weekdays=['Starday','Sunday','Moonday','Godsday','Waterday','Earthday','Freeday'];
+const periods=[
+ ['Needfest','Midvinter'],['Fireseek','Vinter'],['Readying','Forår'],['Coldeven','Forår'],
+ ['Growfest','Forår'],['Planting','Forsommer'],['Flocktime','Forsommer'],['Wealsun','Forsommer'],
+ ['Richfest','Midsommer'],['Reaping','Højsommer'],['Goodmonth','Højsommer'],['Harvester','Højsommer'],
+ ['Brewfest','Efterår'],['Patchwall','Efterår'],["Ready'reat",'Efterår'],['Sunsebb','Vinter']
+].map(([name,season],i)=>({name,season,length:i%4===0?7:28}));
+const yearLength=periods.reduce((sum,p)=>sum+p.length,0);
+function dayNumber(year,period,day){
+ return (year-1)*yearLength+periods.slice(0,period).reduce((sum,p)=>sum+p.length,0)+day-1
+}
+function greyDate(n){
+ const year=1+Math.floor(n/yearLength);
+ let d=n%yearLength,period=0;
+ while(d>=periods[period].length)d-=periods[period++].length;
+ const {name,season}=periods[period];
+ return {year,period,day:d+1,season,weekday:weekdays[d%7],label:(d+1)+'. '+name+' '+year+' CY'}
+}
+const winterStart=dayNumber(576,1,1);
+// Keep the final clock line compatible with existing clients and C3 journals.
+const stamp=/(?:^|\n)(?:📅 Skybluff · (\d{1,2})\. ([A-Za-z']+) (\d{1,4}) CY\n)?⏳ Skybluff · ([01]\d|2[0-3]):([0-5]\d)(?: · (Karet|Lejr))?$/;
+const travelMode=note=>({Karet:'coach',Lejr:'camp'}[stamp.exec(note||'')?.[6]]||'walk');
 const journalText=(note='')=>note.replace(stamp,'');
+function campaignDay(note){
+ const m=stamp.exec(note||'');
+ if(!m?.[1])return winterStart;
+ const period=periods.findIndex(p=>p.name===m[2]),day=Number(m[1]),year=Number(m[3]);
+ return period>=0&&year>0&&day>0&&day<=periods[period].length?dayNumber(year,period,day):winterStart
+}
 function minutes(note){
  const m=stamp.exec(note||'');
- return m?Number(m[1])*60+Number(m[2]):480
+ return m?Number(m[4])*60+Number(m[5]):480
 }
 function hhmm(t){
  return [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
-function withHour(note,t,travel=travelMode(note)){
+function withHour(note,t,travel=travelMode(note),date=campaignDay(note)){
  const data=unpackRoster(note);
  const clean=journalText(data.text);
- return putRoster(clean+(clean?'\n':'')+'⏳ Skybluff · '+hhmm(t)+(travel==='coach'?' · Karet':travel==='camp'?' · Lejr':''),data.rows)
+ const n=date+Math.floor(t/1440);
+ if(!Number.isInteger(n)||n<0||n>=9999*yearLength)throw Error('date');
+ const dateLine='📅 Skybluff · '+greyDate(n).label+'\n';
+ return putRoster(clean+(clean?'\n':'')+dateLine+'⏳ Skybluff · '+hhmm(t)+(travel==='coach'?' · Karet':travel==='camp'?' · Lejr':''),data.rows)
 }
-let shownTime=-1,setting=false;
+const calendar=$('calendar');
+let previewDay=winterStart;
+const canSetDate=()=>ready&&admin&&partyLoaded&&readReady;
+periods.forEach(({name},i)=>$('calMonth').add(new Option(name,i)));
+function renderCalendar(n){
+ const current=campaignDay(shared.C3?.note),date=greyDate(current),view=greyDate(n);
+ const period=periods[view.period],editable=canSetDate();
+ previewDay=n;
+ $('calendarTitle').textContent=date.weekday+' · '+date.label;
+ $('calYear').value=view.year;
+ $('calMonth').value=view.period;
+ $('calPrev').disabled=view.year===1&&view.period===0;
+ $('calNext').disabled=view.year===9999&&view.period===periods.length-1;
+ $('calSeason').textContent=period.season+(period.length===7?' · Festuge':'')+' · '+period.length+' dage';
+ const grid=$('calGrid');
+ grid.replaceChildren();
+ for(const weekday of weekdays){
+  const cell=document.createElement('abbr');
+  cell.title=weekday;cell.textContent=weekday.slice(0,3);grid.append(cell)
+ }
+ for(let day=1;day<=period.length;day++){
+  const num=n-view.day+day,cell=document.createElement(editable?'button':'span');
+  cell.textContent=day;
+  cell.title=weekdays[(day-1)%7]+', '+day+'. '+period.name;
+  cell.setAttribute('aria-label',cell.title);
+  if(current===num)cell.setAttribute('aria-current','date');
+  if(editable){
+   cell.setAttribute('aria-pressed',num===n);
+   cell.onclick=()=>{renderCalendar(num);grid.children[6+day].focus()}
+  }
+  grid.append(cell)
+ }
+ $('calSave').hidden=!editable;
+ $('calSave').disabled=n===current||setting;
+ $('calSave').textContent=n===current?'Gem dato':'Gem '+view.label;
+}
+function browseCalendar(step){
+ const input=$('calYear');
+ if(!input.reportValidity())return;
+ let year=input.valueAsNumber,period=Number($('calMonth').value)+step;
+ if(period<0){period=periods.length-1;year--}
+ if(period>=periods.length){period=0;year++}
+ if(year<1||year>9999)return;
+ renderCalendar(dayNumber(year,period,Math.min(greyDate(previewDay).day,periods[period].length)))
+}
+$('dateButton').onclick=()=>{
+ $('calMsg').textContent='';
+ renderCalendar(campaignDay(shared.C3?.note));
+ calendar.showModal()
+};
+$('calClose').onclick=()=>calendar.close();
+$('calCurrent').onclick=()=>renderCalendar(campaignDay(shared.C3?.note));
+$('calPrev').onclick=()=>browseCalendar(-1);
+$('calNext').onclick=()=>browseCalendar(1);
+$('calYear').onchange=$('calMonth').onchange=()=>browseCalendar(0);
+$('calSave').onclick=()=>{
+ if(!canSetDate()||!$('calYear').reportValidity())return;
+ browseCalendar(0);
+ if(previewDay!==campaignDay(shared.C3?.note))setTime(null,0,previewDay)
+};
+let shownDate=-1,shownTime=-1,setting=false;
 function showTime(){
  const t=minutes(shared.C3?.note),hour=Math.floor(t/60);
  $('setHour').hidden=!ready||!admin||!partyLoaded;
+ const n=campaignDay(shared.C3?.note);
+ if(n!==shownDate){
+  const date=greyDate(n);
+  $('dateText').textContent=date.label+' · '+date.season;
+  $('dateButton').title='Åbn kalender · '+date.weekday;
+  if(calendar.open)renderCalendar(n);
+  shownDate=n
+ }
+ if(calendar.open&&$('calSave').hidden===canSetDate())renderCalendar(previewDay);
  if(t!==shownTime){
  shownTime=t;
  $('hourText').textContent=(hour<6||hour>=20?'Nat':hour===6?'Daggry':hour<12?'Formiddag':hour===12?'Middag':hour<17?'Eftermiddag':'Skumring')+' · '+hhmm(t);
@@ -542,7 +680,7 @@ function showTime(){
  trip.hidden=!partyLoaded||position===selected;
  if(trip.hidden)return;
  const path=route(position,selected),hours=path.reduce((sum,id)=>sum+fields[id].cost,0),eta=t+60*hours;
- trip.textContent=[position,...path].join(' → ')+'\n'+path.length*5+' km · '+hours+(hours===1?' time':' timer')+' · Fremme '+(eta>=1440?'i morgen ':'')+'kl. '+hhmm(eta);
+ trip.textContent=[position,...path].join(' → ')+'\n'+path.length*5+' km · '+hours+(hours===1?' time':' timer')+' · Fremme '+(eta>=1440?greyDate(n+Math.floor(eta/1440)).label+' ':'')+'kl. '+hhmm(eta);
 }
 $('foot').onclick=()=>changeRide('walk');
 $('carriage').onclick=()=>changeRide('coach');
@@ -563,21 +701,33 @@ async function changeRide(travel){
  }catch(e){if(n===session)$('rideMsg').textContent=e.message==='length'?'Der mangler plads i C3-noten.':'Rejsetilstanden blev ikke gemt. Prøv igen.'}
  finally{if(n===session){switching=false;draw()}}
 }
-async function setTime(value,delta){
+async function setTime(value,delta,date=null){
  if(!ready||!admin||!partyLoaded||setting)return;
  const n=session,ref=F.doc(db,'hex','C3');
- setting=true;$('clockMsg').textContent='Gemmer …';
+ const msg=$(date===null?'clockMsg':'calMsg');
+ setting=true;msg.textContent='Gemmer …';$('calSave').disabled=true;
  try{
  const saved=await F.runTransaction(db,async tx=>{
  const d=(await tx.get(ref)).data()||{name:'',note:'',rev:0,status:stored[0]};
- const note=withHour(d.note,delta?minutes(d.note)+delta:value);
+ const t=minutes(d.note);
+ const note=withHour(d.note,date===null?(delta?t+delta:value):t,travelMode(d.note),date??campaignDay(d.note));
  if(note.length>6000)throw Error('length');
  const next={...d,note,rev:d.rev+1};
  tx.set(ref,next);return next
  });
- if(n===session){mergeHex('C3',saved);$('clockMsg').textContent='';draw()}
- }catch(e){if(n===session)$('clockMsg').textContent=e.message==='length'?'Der mangler plads i C3-noten.':'Tiden blev ikke gemt. Tjek forbindelsen.'}
- finally{if(n===session)setting=false}
+ if(n===session){
+  mergeHex('C3',saved);msg.textContent='';
+  if(date!==null)calendar.close();
+  draw()
+ }
+ }catch(e){
+  if(n===session){
+   const reason=e.message==='length'?'Der mangler plads i C3-noten.':e.message==='date'?'Vælg et år fra 1 til 9999 CY.':'Ændringen blev ikke gemt. Tjek forbindelsen.';
+   (calendar.open?$('calMsg'):$('clockMsg')).textContent=reason
+  }
+ }finally{
+  if(n===session){setting=false;if(calendar.open)renderCalendar(previewDay)}
+ }
 }
 $('setHour').onsubmit=e=>{
  e.preventDefault();
@@ -586,6 +736,8 @@ $('setHour').onsubmit=e=>{
 };
 $('halfHour').onclick=()=>setTime(null,30);
 $('oneHour').onclick=()=>setTime(null,60);
+$('longRest').onclick=()=>setTime(null,480);
+$('nextDay').onclick=()=>setTime(null,1440);
 
 
 // The journal carries a versioned roster alongside the text. Keep the two
@@ -927,7 +1079,7 @@ $('form').onsubmit=async e=>{
  const prior=old.data();
  if((prior?.rev||0)!==rev&&((prior?.name||'')!==(original.name||'')||noteBody(prior?.note,dm,id)!==noteBody(original.note,dm,id)))throw Error('conflict');
  const {rows,text}=unpackRoster(prior?.note,dm);
- const body=!dm&&id==='C3'&&stamp.test(text)?withHour(typed,minutes(text),travelMode(text)):typed;
+ const body=!dm&&id==='C3'&&stamp.test(text)?withHour(typed,minutes(text),travelMode(text),campaignDay(text)):typed;
  data.note=putRoster(body,rows,dm&&hasQuest(prior?.note));
  if(data.note.length>6000)throw Error('space');
  data.rev=(prior?.rev||0)+1;
@@ -958,7 +1110,7 @@ $('file').onchange=async e=>{
 function reset(){
  resetBatch();
  closeNpc();
- switching=false;$('rideMsg').textContent='';setting=false;shownTime=-1;$('clockMsg').textContent='';
+ switching=false;$('rideMsg').textContent='';setting=false;calendar.close();shownDate=shownTime=-1;$('clockMsg').textContent='';
  pending.clear();reports.clear();atlas={};shown={};$('lines').value='';$('rename').close();$('seedNames').value='';session++;stops.forEach(stop=>stop());stops=[];ready=readReady=admin=dark=false;shared={};secret={};partyLoaded=false;position='C3';
  $('box').close();$('form').reset();$('file').value='';$('uid').value='';$('result').textContent='';$('report').textContent='';draw()
 }
